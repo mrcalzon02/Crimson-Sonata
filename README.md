@@ -32,7 +32,7 @@ An original high-fantasy cosmic-horror action RPG by Christopher Michael Vardema
 - [Campaign and concept gallery](docs/ZONES.md) · 30 zones, levels 1–60, plus the Hive
 - [Combat and Blood Atlas](docs/SYSTEMS.md) · timing, progression, keystones and risks
 - [Original design bible](docs/foundation/DESIGN_BIBLE.md) · [original proposed plan](docs/foundation/MASTER_DEVELOPMENT_PLAN.md)
-- [Audio recordings](audio/README.md) · four songs and two voice takes
+- [Audio recordings](audio/README.md) · four songs
 - [Verification log and provenance](docs/RECORD.md)
 
 ![Blood Hunter silhouette and attack studies](art/hunter.png)
