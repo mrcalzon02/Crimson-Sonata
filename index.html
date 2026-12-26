@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crimson Sonata · First Hunt</title>
+<style>
+*{box-sizing:border-box}body{margin:0;display:grid;place-items:center;background:#060609;color:#f8ebd7;min-height:100vh;font-family:Georgia,serif}
+main{width:min(100vw,177.77vh);aspect-ratio:16/9;position:relative;container-type:inline-size;overflow:hidden;background:#0d1019}
+canvas{width:100%;display:block}
+#atlas{position:absolute;inset:0;background:radial-gradient(ellipse at 35% 45%,#27141f,#0e0e17 55%,#08090d)}
+#map{position:absolute;width:68%;height:100%;cursor:crosshair}
+aside{position:absolute;right:0;width:32%;top:5%;bottom:5%;padding:1cqw 2.3cqw;border-left:1px solid #50414a}
+h1,h2,p{margin:0 0 1cqw;font-weight:400}h1{font-size:3.2cqw}h2{font-size:2.1cqw}
+p,button,select{font:1.22cqw/1.5 system-ui}small{font:1cqw/1.6 system-ui;letter-spacing:.14em;color:#daae78;display:block}
+button,select{background:#221921;color:#fee7c2;padding:.5cqw .85cqw;border:1px solid #795752;cursor:pointer;margin:.25cqw 0}
+button:hover,button:focus,select:hover{border-color:#ffdfab;background:#54202e}select{width:100%}
+#details{min-height:10cqw;margin-top:1cqw}#note{color:#fdb1ae;min-height:3.7cqw}#toggle{background:#76273e}
+[hidden]{display:none!important}
+</style>
+<main>
+<canvas id="scene" width="1280" height="720" aria-label="Crimson Sonata. Press Enter to awaken."></canvas>
+<section id="atlas" hidden>
+<canvas id="map" width="870" height="720" aria-label="Skill wheel. Click to inspect. Arrow keys navigate."></canvas>
+<aside>
+<small>THE HIVE &nbsp; / &nbsp; LUMINOUS</small><h1>Blood Atlas</h1>
+<p id="points"></p>
+<select id="school" aria-label="Discipline"></select>
+<div id="details"></div>
+<button id="toggle">Invest</button> <button id="route">Trace path</button> <button id="reset">Refund all</button>
+<p id="note"></p>
+<small>BUILD PREVIEW</small><p id="stats"></p>
+<button id="mode">Try level 60</button> <button id="closeMap">Return · G</button>
+<p>Click a node or use arrows. Enter invests or refunds. Trace buys a whole spoke up to selection. Trial points apply to practice hunts only.</p>
+</aside></section>
+</main>
+<script src="rules.js"></script><script src="game.js"></script>
+</html>
