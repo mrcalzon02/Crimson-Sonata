@@ -9,7 +9,7 @@ On 26 December 2026 the two original project documents were copied byte for byte
 | DESIGN_BIBLE.md | f9db5b1fee6ced57e833aa3ccd21c683a76b528d |
 | MASTER_DEVELOPMENT_PLAN.md | 89712d2eb13a87d53b782b78107608094bf95d76 |
 
-Seven original AI-generated concept sheets were made for this project on the same date. The five numbered sheets each contain six composition studies indexed by the [campaign atlas](ZONES.md). The Hive is a separate key painting. The Hunter sheet explores silhouette, costume and movement. These are proposals pending art review. The browser uses the Hive and two panels from 01-06 as temporary scenery. Figures, weapon and combat marks are drawn with Canvas. No production meshes, audio, fonts or third-party runtime packages are bundled.
+Seven original AI-generated concept sheets were made for this project on the same date. The five numbered sheets each contain six composition studies indexed by the [campaign atlas](ZONES.md). The Hive is a separate key painting. The Hunter sheet explores silhouette, costume and movement. These are proposals pending art review. The browser uses the Hive and two panels from 01-06 as temporary scenery. Figures, weapon and combat marks are drawn with Canvas. The prototype uses no production meshes, audio, fonts or third-party runtime packages. The [audio recordings](../audio/README.md) are stored separately for review.
 
 ## Local checks
 
