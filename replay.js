@@ -8,12 +8,15 @@ class HuntReplay {
  #count=0;
  #elapsed=0;
  #playing=false;
+ #paused=false;
+ #impacts;
  #build;
  #events=Object.freeze([]);
  #lastEvent;
 
  record(d,clock,walk,moving){
   if(this.#playing)return;
+  this.#impacts=undefined;
   // Builds are fixed until the next hunt. Hide the mutable Set behind has().
   if(!this.#build){
    const keys=new Set(d.b.keys);
@@ -32,6 +35,8 @@ class HuntReplay {
    hp:d.hp,sp:d.sp,blood:d.blood,flasks:d.flasks,foe:d.foe,phase:d.phase,
    x:d.x,y:d.y,dir:d.dir,t:d.t,action:d.action,impact:d.impact,end:d.end,
    inv:d.inv,hit:d.hit,flash:d.flash,wind:d.wind,wait:d.wait,freeze:d.freeze,
+   attackDir:d.attackDir,
+   impactCue:d.impactCue&&Object.freeze({...d.impactCue}),
    blade:d.blade&&Object.freeze({...d.blade}),
    pattern:d.pattern&&Object.freeze({...d.pattern})
   });
@@ -41,6 +46,22 @@ class HuntReplay {
  }
 
  get playing(){return this.#playing}
+ get paused(){return this.#paused}
+ get length(){return this.#count}
+ get index(){return this.#playing?this.#index:0}
+ // A cue may linger on screen for multiple ticks. Mark only the original
+ // strike, even if recording began mid-cue or the ring dropped its first tick.
+ get impacts(){
+  if(this.#impacts)return this.#impacts;
+  const marks=[],seen=new Set();
+  for(let index=0;index<this.#count;index++){
+   const {ticks,impactCue:cue}=this.#frame(index).d;
+   if(!cue||cue.tick!==ticks||seen.has(ticks))continue;
+   seen.add(ticks);
+   marks.push(Object.freeze({index,outcome:cue.outcome}));
+  }
+  return this.#impacts=Object.freeze(marks);
+ }
  get progress(){
   if(!this.#playing)return 0;
   return this.#count===1?1:this.#index/(this.#count-1);
@@ -49,19 +70,34 @@ class HuntReplay {
  start(){
   if(!this.#count||this.#playing)return false;
   this.#elapsed=0;
+  this.#paused=false;
   this.#playing=true;
   return true;
  }
- current(){
-  if(!this.#playing)return null;
+ #frame(index){
   const n=this.#frames.length;
-  return this.#frames[(this.#next+n-this.#count+this.#index)%n];
+  return this.#frames[(this.#next+n-this.#count+index)%n];
+ }
+ current(){return this.#playing?this.#frame(this.#index):null}
+ togglePause(){
+  if(this.#playing)this.#paused=!this.#paused;
+  return this.#paused;
+ }
+ // Move in recorded ticks, independent of the playback speed. Seeking lands
+ // at the beginning of the chosen frame so it lasts all four steps on resume.
+ seek(deltaFrames){
+  if(!this.#playing||!Number.isInteger(deltaFrames))return false;
+  const index=Math.max(0,Math.min(this.#count-1,this.#index+deltaFrames));
+  this.#elapsed=4*index;
+  this.#paused=true;
+  return true;
  }
  step(){
   if(!this.#playing)return false;
+  if(this.#paused)return true;
   if(++this.#elapsed>=4*this.#count)this.stop();
   return this.#playing;
  }
- stop(){this.#playing=false}
+ stop(){this.#playing=false;this.#paused=false}
 }
 if(typeof module!=='undefined')module.exports={HuntReplay};

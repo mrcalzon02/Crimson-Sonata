@@ -64,6 +64,7 @@ function build(ids){
  return b;
 }
 const attacks={throw:[8,16,28],light:[7,21,16],heavy:[22,48,31],roll:[0,29,24],cast:[12,38,0],heal:[25,52,0]};
+const arenaLeft=55, arenaRight=1225, bodyGap=60;
 const patterns=[
  {name:'HOOK',wind:39,range:166,damage:45,rest:45},
  {name:'CRUSH',wind:67,range:218,damage:70,rest:62},
@@ -75,6 +76,7 @@ class Duel{
   this.b=build(ids);this.x=250;this.y=training?550:920;this.hp=this.b.health;this.sp=this.b.stamina;
   this.foe=320;this.blood=this.has(19)?3:1;this.flasks=this.has(19)?0:2;
   this.t=0;this.dir=1;this.blade=null;this.inv=0;this.flash=0;this.hit=0;
+  this.attackDir=-1;this.impactCue=null;
   this.count=0;this.wait=0;this.wind=0;this.freeze=0;this.sharp=sharpened?5:0;
   this.interrupted=new Set();this.revived=false;this.action='';this.queue=null;
  }
@@ -141,7 +143,7 @@ class Duel{
    if(this.has(13))this.freeze=80;
    if(this.has(14))this.hp=Math.min(b.health,this.hp+55);
    if(!this.has(13)&&!this.has(14))this.strike(b.spell*(this.has(16)?3:1));
-   if(this.has(18)&&!this.training)this.y=Math.max(55,Math.min(1225,this.x+this.dir*78));
+   if(this.has(18)&&!this.training)this.y=Math.max(arenaLeft,Math.min(arenaRight,this.x+this.dir*78));
   }else if(a==='light'||a==='heavy'){
    const heavy=a==='heavy', reach=(b.reach+(heavy?26:0))*(heavy&&this.has(10)?3:1);
    if(this.gap>reach||(this.y-this.x)*this.dir<0)return;
@@ -172,6 +174,51 @@ class Duel{
    blade.back=true;blade.hit=false;
   }
  }
+ roll(){
+  if(this.t<=18){
+   const old=this.x;
+   let travel=this.b.travel/18*(this.has(4)?.5:1);
+   // No crossing or Passing Cut when the far side has no room to land.
+   const wall=this.dir>0?arenaRight:arenaLeft;
+   if(!this.training&&(this.y-old)*this.dir>0&&Math.abs(wall-this.y)<bodyGap)
+    travel=Math.min(travel,Math.max(0,this.gap-bodyGap));
+   this.x+=this.dir*travel;
+   if(this.t===3)this.inv=Math.max(this.inv,12+(this.has(7)?8:0));
+   if(this.has(5)&&(old-this.y)*this.dir<0&&(this.x-this.y)*this.dir>=0)this.strike(22);
+  }else if(!this.training&&this.gap<bodyGap){
+   // Ease out of overlap during recovery on the side actually reached.
+   const side=Math.sign(this.x-this.y)||this.dir;
+   this.x+=(this.y+side*bodyGap-this.x)/(this.end-this.t+1);
+  }
+ }
+ enemyImpact(){
+  const p=this.pattern,dir=this.attackDir;
+  this.wait=p.rest;
+  const behind=(this.x-this.y)*dir<0;
+  const outcome=behind||this.gap>p.range?'miss':this.inv?'evade':'wound';
+  this.impactCue=Object.freeze({tick:this.ticks,origin:this.y,dir,range:p.range,action:p.name,outcome});
+  if(outcome==='miss'){
+   this.trace('miss',p.name,{reason:behind?'behind':'range'});
+   return;
+  }
+  if(outcome==='evade'){
+   this.trace('evade',p.name);
+   if(this.has(15))this.strike(38,'counter');
+   return;
+  }
+  const brace=this.has(8)&&this.action==='heavy'&&this.t<this.impact;
+  const damage=Math.min(this.hp,Math.round(p.damage*(1-this.b.armor/100)*(brace?.25:1)));
+  this.hp-=damage;
+  this.trace('wound',p.name,{damage});
+  this.flash=12;
+  // Resolve runs before enemy damage. A flask on its impact tick already worked.
+  if(this.action==='heal'&&this.t<this.impact){
+   this.trace('interrupt','heal');
+   this.action='';
+  }
+  if(this.has(1))this.strike(35,'reflect');
+  if(!this.hp&&this.has(0)&&!this.revived){this.revived=true;this.hp=Math.min(30,this.b.health)}
+ }
  step(move=0){
   if(this.done)return;
   this.ticks++;
@@ -187,17 +234,16 @@ class Duel{
    this.sp=Math.min(this.b.stamina,this.sp+this.b.recovery/60);
    this.dir=Math.sign(this.y-this.x)||1;
    this.x+=move*this.b.speed;
+   // Ordinary walking stops on the approach side, including at either wall.
+   if(!this.training&&(this.y-this.x)*this.dir<bodyGap)this.x=this.y-this.dir*bodyGap;
   }else{
    this.t++;
    if(this.action==='roll'){
-    const old=this.x;
-    if(this.t<=18)this.x+=this.dir*this.b.travel/18*(this.has(4)?.5:1);
-    if(this.t===3)this.inv=Math.max(this.inv,12+(this.has(7)?8:0));
-    if(this.has(5)&&(old-this.y)*this.dir<0&&(this.x-this.y)*this.dir>=0)this.strike(22);
+    this.roll();
    }else if(this.t===this.impact||(this.has(11)&&this.action==='light'&&this.t===15))this.resolve();
    if(this.t>=this.end)this.action='';
   }
-  this.x=Math.max(55,Math.min(1225,this.x));
+  this.x=Math.max(arenaLeft,Math.min(arenaRight,this.x));
   this.flight();
   if(this.done)return;
   if(this.freeze){this.freeze--;return}
@@ -205,32 +251,15 @@ class Duel{
   if(this.wait){this.wait--;return}
   if(this.wind){
    if(--this.wind===0){
-    const p=this.pattern;this.wait=p.rest;
-    if(this.gap<=p.range){
-     if(this.inv){
-      this.trace('evade',p.name);
-      if(this.has(15))this.strike(38,'counter');
-     }
-     else{
-      const brace=this.has(8)&&this.action==='heavy'&&this.t<this.impact;
-      const damage=Math.min(this.hp,Math.round(p.damage*(1-this.b.armor/100)*(brace?.25:1)));
-      this.hp-=damage;
-      this.trace('wound',p.name,{damage});
-      this.flash=12;
-      // Resolve runs before enemy damage. A flask on its impact tick already worked.
-      if(this.action==='heal'&&this.t<this.impact){
-       this.trace('interrupt','heal');
-       this.action='';
-      }
-      if(this.has(1))this.strike(35,'reflect');
-      if(!this.hp&&this.has(0)&&!this.revived){this.revived=true;this.hp=Math.min(30,this.b.health)}
-     }
-    }
+    this.enemyImpact();
    }
   }else if(this.gap>128)this.y+=Math.sign(this.x-this.y)*(this.phase===1?2.4:3.8);
   else{
    this.pattern=patterns[(this.phase===1?[0,1]:[2,0,2,1])[this.count++%(this.phase===1?2:4)]];
    this.wind=this.pattern.wind;
+   this.attackDir=Math.sign(this.x-this.y)||-this.dir;
+   this.impactCue=null;
+   this.trace('windup',this.pattern.name,{dir:this.attackDir});
   }
  }
 }

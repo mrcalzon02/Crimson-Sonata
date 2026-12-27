@@ -114,6 +114,21 @@ function interact(){
 }
 addEventListener('keydown',e=>{
  const k=e.key.toLowerCase();
+ if(replay?.playing){
+  e.preventDefault();
+  const delta=k==='arrowleft'?-1:k==='arrowright'?1:0;
+  if(delta)replay.seek(delta*(e.shiftKey?15:1));
+  else if(!e.repeat){
+   if(k==='p'||k==='escape')replay.stop();
+   else if(k===' ')replay.togglePause();
+   else if(k==='['||k===']'){
+    const next=k===']'?replay.impacts.find(i=>i.index>replay.index):
+     replay.impacts.findLast(i=>i.index<replay.index);
+    if(next)replay.seek(next.index-replay.index);
+   }
+  }
+  return;
+ }
  if(e.repeat)return;
  if(k==='g'||(k==='escape'&&!$('atlas').hidden)){toggleMap();return}
  if(!$('atlas').hidden){
@@ -123,10 +138,6 @@ addEventListener('keydown',e=>{
    selected=(selected+400+({arrowright:20,arrowleft:-20,arrowup:d<19?1:0,arrowdown:d?-1:0}[k]||0))%400;
    atlas();
   }else if(k==='enter'&&e.target.tagName!=='BUTTON')change();
-  return;
- }
- if(replay?.playing){
-  if(k==='p'||k==='escape')replay.stop();
   return;
  }
  if(k==='p'&&replay){keys.clear();replay.start();return}
@@ -239,24 +250,82 @@ function hunter(x,dir,d,clock,walk,moving){
  if(d?.action==='cast'&&d.t>=12&&d.t<26)line(c,x,475,d.y,430,red,26-d.t);
 }
 function enemy(d,clock){
- const x=d.y, charge=d.wind?1-d.wind/d.pattern.wind:0;
- const y=427+Math.sin(clock/13)*10-42*charge;
- if(d.wind){
-  const r=d.pattern.range;
-  rect(x-r,558,2*r,7,'#d45358');rect(x-r,558,2*r*charge,7,'#fff5ba');
-  ui(d.freeze?'STILL':d.pattern.name,Math.max(95,Math.min(1185,x)),y-102,19,'#fff0b5','center');
+ const cue=d.impactCue, age=cue?d.ticks-cue.tick:Infinity;
+ // A stagger also sets wait. Only a resolved strike may draw the impact.
+ const wind=d.wind>0, impact=!wind&&age>=0&&age<25;
+ const dir=impact?cue.dir:(wind||d.wait)?d.attackDir:Math.sign(d.x-d.y)||1;
+ const move=impact?cue.action:d.pattern?.name;
+ const crush=move==='CRUSH', lash=move==='BACKLASH';
+ const charge=wind?1-d.wind/d.pattern.wind:0;
+ const release=impact?Math.max(0,1-age/14):0;
+ const color=impact?({wound:'#ff8278',evade:'#97f4e5',miss:'#dfd4c5'})[cue.outcome]:
+  d.freeze?'#92e3ff':'#ffdf97';
+ const range=impact?cue.range:(d.pattern?.range??0);
+ const origin=impact?(cue.origin??d.y):d.y;
+ const length=Math.min(range,dir===1?1280-origin:origin);
+ const lean=charge*(lash?-34:crush?-5:-22)+release*(crush?8:30);
+ const tilt=(Math.max(51,Math.min(1229,d.y+dir*lean))-d.y)*dir;
+ const lift=charge*(crush?68:lash?-20:24)-release*(crush?54:lash?-30:15);
+ const y=427+Math.sin(clock/13)*7*(1-charge)*(1-release)-lift;
+ c.save();c.translate(d.y,0);c.scale(dir,1);c.lineCap='round';
+ function tendril(x1,y1,x2,y2,x3,y3,width,tint){
+  c.beginPath();c.moveTo(tilt,y);c.bezierCurveTo(x1,y1,x2,y2,x3,y3);
+  c.strokeStyle='#160f20';c.lineWidth=width;c.stroke();
+  c.strokeStyle=d.freeze?'#7bdee7':tint;c.lineWidth=width*.24;c.stroke();
  }
- if(d.pattern&&d.wait>d.pattern.rest-9)oval(c,x,538,d.pattern.range,25,'#ff4d5c88');
- for(let i=-4;i<=4;i++){
-  const w=Math.sin(clock*.04+i*4);
-  c.beginPath();c.moveTo(x,y);
-  c.bezierCurveTo(x+i*28,y-105*w,x-i*14,y+131,x+i*(32+charge*12),545+w*18);
-  c.strokeStyle='#160f20';c.lineWidth=17;c.stroke();c.strokeStyle=d.freeze?'#7bdee7':i%2?'#94354a':'#482232';c.lineWidth=4;c.stroke();
+ for(let i=-3;i<=3;i++){
+  const wave=Math.sin(clock*.04+i*4);
+  tendril(i*24,y-95*wave,-i*19,y+98,i*(27+charge*8),532+wave*12,16,i%2?'#94354a':'#582338');
  }
- oval(c,x,y,51,70,d.hit?'#fee0b6':'#1c1624');
- for(let i=-2;i<=2;i++)line(c,x+i*10,y-50,x+i*24,y-78+Math.abs(i)*6,'#d8b99b',6);
- oval(c,x,y,34,12+charge*19,red);oval(c,x,y,10,11+charge*16,ivory);
- oval(c,x,y,3,10,'#240f22');
+ // A raised hammer, a coiled pair of whips, or a single hooked claw.
+ if(wind||release){
+  for(let i=0;i<(crush?3:lash?2:1);i++){
+   const reach=(length-10)*(crush ? .28+.29*i : 1-i*.14);
+   const ready=Math.min(length-19,crush?35+charge*48+i*16:lash?22+charge*37+i*32:53+charge*36);
+   const height=crush?y-40:lash?y-125+i*49:y-80;
+   // Start uncoiling in the final three ticks. Connect only at impact.
+   const snap=wind?Math.max(0,1-d.wind/4)**3:1;
+   const strikeY=crush?544:lash?420+i*95:480;
+   const tip=wind?ready+(reach-ready)*snap:reach*release;
+   const h=wind?height+(strikeY-height)*snap:y+(strikeY-y)*release;
+   tendril(tilt-35,y-90,tip+(lash?-52:35),h+(lash?-25:-63),tip,h,crush?28:18,'#cf4c5d');
+   if(crush){
+    oval(c,tip,h,18,21,'#321727');oval(c,tip,h,10,14,color);
+   }else{
+    c.fillStyle=color;c.beginPath();c.moveTo(tip-8,h-7);
+    c.quadraticCurveTo(tip+11,h+11,tip-(lash?-8:36),h+32);
+    c.quadraticCurveTo(tip+19,h+26,tip+8,h-7);c.fill();
+   }
+  }
+ }
+ oval(c,tilt,y,49+release*8,66-release*16,d.hit?'#fee0b6':'#1c1624');
+ for(let i=-2;i<=2;i++)line(c,tilt+i*10,y-44,tilt+i*23,y-72+Math.abs(i)*6,'#d8b99b',6);
+ oval(c,tilt+5,y,34,12+charge*17,red);
+ oval(c,tilt+17,y,10,11+charge*13,ivory);
+ oval(c,tilt+20,y,3,10,'#240f22');
+ c.restore();
+ if(!wind&&!impact)return;
+ // Clip only the visible range at the wall. The fill still times the full windup.
+ c.save();c.translate(origin,0);c.scale(dir,1);
+ if(wind){
+  rect(0,549,length,16,'#180e1bed');
+  rect(0,553,length,9,d.freeze?'#38657b':'#c13651');
+  rect(0,553,length*charge,9,color);
+  for(let x=13;x<length-6;x+=30){
+   line(c,x,553,x+5,557,'#37162b',2);line(c,x+5,557,x,562,'#37162b',2);
+  }
+  rect(length-3,535,3,30,color);
+ }else if(release){
+  c.globalAlpha=release;
+  rect(0,552,length,12,color);
+  for(let x=7;x<length;x+=15)line(c,x,548,x,548-(crush?63:27)*release*(.65+.32*Math.cos(x)),color,3);
+ }
+ c.restore();
+ const caption=impact?({wound:'HIT',evade:'EVADED',miss:'MISSED'})[cue.outcome]:d.freeze?'STILL':move;
+ const x=Math.max(94,Math.min(1186,origin+dir*length*.3));
+ rect(x-82,204,164,39,'#100d15ed');
+ ui(caption,x-15*dir,230,18,color,'center');
+ for(const sign of [-1,1])line(c,x+dir*54,223+sign*7,x+dir*62,223,color,3);
 }
 function mark(x,str,on=true){
  if(on){c.shadowBlur=25;c.shadowColor=gold}
@@ -323,7 +392,8 @@ function draw(){
   hint=d.training?'Throw through the ring. Dodge as the blade returns.':
     screen==='cargo'?'Recover the pump cells and return to the Hive.':
     interruption&&d.ticks-interruption.tick<75?'Flask interrupted. Drink during a longer opening.':
-    'Dodge as the pale line fills. Punish the recovery.';
+    d.wind?'Roll past the Tollkeeper or step outside the marked reach.':
+    'Watch which way the Tollkeeper turns. Strike during recovery.';
   help='A / D   Move     J   Cut     K   Reap     R   Throw     Space   Dodge     Q   Blood     F   Flask     P   Replay     '+
     (d.training?'T   Reset     Esc   Hive':'Esc   Retreat');
   if(screen==='fallen'||screen==='practice'){
@@ -337,14 +407,40 @@ function draw(){
 }
 function replayHud(d){
  const last=d.events.findLast(e=>e.type!=='input');
- const detail=last?last.action+'  ·  '+last.type+
-  (last.damage!=null?'  '+last.damage+' HP':last.latency!=null?'  +'+last.latency+' ticks':'')+
-  '   /   tick '+last.tick:'Approach';
- bar(55,596,1170,replay.progress,gold);
- ui('REPLAY    /    ¼ SPEED',55,647,18,gold);
+ const cue=d.impactCue;
+ const impact=cue&&cue.tick===d.ticks;
+ let detail='Approach';
+ if(impact){
+  const result=d.events.findLast(e=>e.type===cue.outcome&&e.tick===cue.tick);
+  const why=cue.outcome==='miss'?(result?.reason==='behind'?'Passed behind':'Out of reach'):
+   cue.outcome==='evade'?'Evaded':'Hit for '+result.damage+' HP';
+  detail=cue.action+'   ·   '+why;
+ }else if(d.wind){
+  detail=d.pattern.name+'  '+(d.attackDir===1?'→':'←')+'   ·   '+
+   (d.freeze?'Frozen':d.wind+' ticks to impact');
+ }else if(last){
+  detail=last.action+'  ·  '+last.type+
+   (last.damage!=null?'  '+last.damage+' HP':last.latency!=null?'  +'+last.latency+' ticks':'')+
+   '   /   tick '+last.tick;
+ }
+ const x=55,w=1170;
+ rect(x,600,w,4,'#54424b');
+ rect(x,600,w*replay.progress,4,gold);
+ for(const marker of replay.impacts){
+  const mx=x+w*marker.index/Math.max(1,replay.length-1);
+  const color={wound:'#ff667c',evade:'#80d8bb',miss:'#f2d39d'}[marker.outcome];
+  oval(c,mx,602,7,7,dark);
+  if(marker.outcome==='miss')line(c,mx-4,602,mx+4,602,color,3);
+  else if(marker.outcome==='wound')rect(mx-4,598,8,8,color);
+  else oval(c,mx,602,4,4,color);
+ }
+ const cursor=x+w*replay.progress;
+ line(c,cursor,589,cursor,595,ivory,3);line(c,cursor,609,cursor,615,ivory,3);
+ ui(replay.paused?'REPLAY    /    PAUSED':'REPLAY    /    ¼ SPEED',55,647,18,gold);
  text(detail,640,647,24,ivory,'center');
  ui('TICK    '+d.ticks,1225,647,18,gold,'right');
- ui('P  or  Esc    Return to the hunt',640,688,16,ivory,'center');
+ const jumps=replay.impacts.length?'      [  ]   Strike':'';
+ ui('Space   '+(replay.paused?'Play':'Pause')+'      ←  →   Frame      Shift + ←  →   15 frames'+jumps+'      P / Esc   Exit replay',640,689,16,ivory,'center');
 }
 let prev=performance.now(),acc=0;
 function frame(now){

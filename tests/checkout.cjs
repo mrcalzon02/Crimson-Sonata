@@ -4,9 +4,9 @@ const {spawnSync}=require('node:child_process');
 const {resolve}=require('node:path');
 const root=resolve(__dirname,'..');
 const groups=[
- ['Simulation',['rules.test.js','combat.test.js','replay.test.js']],
+ ['Simulation',['rules.test.js','combat.test.js','direction.test.js','replay.test.js']],
  ['Encounter comparisons',['strategies.test.js']],
- ['Browser integration',['training.test.js','feel.cjs','browser.cjs']]
+ ['Browser integration',['training.test.js','cues.cjs','feel.cjs','cadence.cjs','browser.cjs']]
 ];
 for(const [stage,files] of groups){
  console.log('\n'+stage);
@@ -20,4 +20,5 @@ for(const [stage,files] of groups){
   }
  }
 }
-console.log('\nPASS · all seven automated suites. Player review remains separate.');
+const total=groups.reduce((sum,[,files])=>sum+files.length,0);
+console.log('\nPASS · all '+total+' automated suites. Player review remains separate.');

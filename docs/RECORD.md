@@ -1,5 +1,36 @@
 # First Hunt • verification record
 
+## 0.3.0 candidate · 26 December 2026
+
+Four builders used separate worktrees from the [0.2.0 candidate](https://github.com/mrcalzon02/Crimson-Sonata/commit/1c478adf5de40d1ee078fd6efab8b1ab4f6489d2), tree `ed4a2adc30ae73afb8ba4e9e4ddaefc42d4313cd`. All seven baseline suites passed before construction. Damage values, action windows, stamina costs and the checkpoint format are unchanged.
+
+### Checkout results
+
+Run `node tests/gate.cjs` in a clean clone with the tools listed below. The gate refused an uncommitted integration tree during its negative test. The candidate suite comprises ten tests.
+
+| Area | Verified behavior |
+|---|---|
+| Simulation | Original rules, timing, body contact, direction and replay. Tested both walls, exact range boundaries for all attacks, short and full rolls, Mirror, Passing Cut, Bell and Undertow. |
+| Encounter comparison | Four unchanged scripts still clear with full health, no blood spent and both flasks unused. |
+| Browser | Training, cue rendering, input isolation, synthetic display cadence and the full hunt through delivery, forging and reload. The cue suite includes 78 checks across left and right attacks, wall clipping, freeze, stagger and impact results. |
+
+The same roll and retreat sequence produced identical duel state at synthetic 30, 60 and 120 Hz. Hook missed behind the Hunter on tick 266. Crush missed at distance on tick 379. With no roll, the Hunter had 100 HP on tick 265 and 55 on tick 266. Inspected the windup, contact and crossing in the integrated 1280 × 720 replay. These checks exercise the browser timing loop with supplied timestamps. Hardware performance and human reaction times remain unmeasured.
+
+### Change from the previous build
+
+| Unmodified route | 0.2.0 ticks | 0.3.0 ticks | 0.3.0 seconds |
+|---|---:|---:|---:|
+| Mixed melee | 3072 | 3072 | 51.20 |
+| Throw only | 2053 | 2054 | 34.23 |
+| Light only | 3394 | 3394 | 56.57 |
+| Heavy only | 3812 | 3812 | 63.53 |
+
+Nine throws again delivered 18 hits. The collision change alone did little to change the advantage in this script. Compare varied starting distances, missed returns and human approaches before adjusting damage.
+
+### Next hands-on check
+
+Ask a first-time player to identify which way the Hook will land. Observe a forward roll with landing room and another near a wall. Compare the player's explanation of a failed dodge with the exact recorded impact. Test the difference between walking out of reach and evading in place. Keep production gates open until hands-on review.
+
 ## 0.2.0 candidate · 26 December 2026
 
 The four builders started from [5216a25](https://github.com/mrcalzon02/Crimson-Sonata/commit/5216a257a669acf8f63754976808842f9b5d488c). The archive tree matched `fd9deda703fc1853f429505bd4a872a568898e2f`. The original rules and browser smoke tests passed before integration. The checkpoint format and weapon damage values are unchanged.

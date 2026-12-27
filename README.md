@@ -4,9 +4,11 @@
 
 An original high-fantasy cosmic-horror action RPG by Christopher Michael Vardeman. Beneath a blood-red moon, the last humans live in the Hive. Only the Luminous can touch the invaders without succumbing to them. As a Blood Hunter you live by consuming the blood of the things that destroyed your world.
 
-**First Hunt • 0.2.0 candidate** is a silent, side-view browser combat study. It covers a short Ward → Hive → Tram Grave → Hive loop. It uses placeholder articulated figures and painted backdrops to test timing and progression. The production camera, engine and platforms remain undecided.
+**First Hunt • 0.3.0 candidate** is a silent, side-view browser combat study. It covers a short Ward → Hive → Tram Grave → Hive loop. It uses placeholder articulated figures and painted backdrops to test timing and progression. The production camera, engine and platforms remain undecided.
 
 ## Try the combat changes
+
+At the Tram Grave, watch the arrow above the Tollkeeper. Once it raises a weapon, it commits to that side. You can walk out of reach or roll past it if there is room to land. Press **P**, then **]** to jump to the strike. Step back a frame with **←** to see exactly where you were before impact.
 
 After speaking to the ward keeper, press **T** in the Hive. Tap **R** once and watch the two hits on the brass effigy. Press **P** to replay the last six seconds at quarter speed. Try again with a dodge as the blade returns. The display shows simulation ticks at 60 Hz. The effigy grants no rewards and leaves the checkpoint intact.
 
@@ -30,11 +32,14 @@ After speaking to the ward keeper, press **T** in the Hive. Tap **R** once and w
 | G | Blood Atlas in the Hive after meeting the keeper |
 | T | Enter training from the Hive after meeting the keeper, or reset the drill |
 | P | Review the latest combat, including a death or victory. P or Esc resumes early. |
+| Space during replay | Pause or resume playback |
+| ← / → during replay | Step one frame. Hold Shift to move 15 frames. |
+| [ / ] during replay | Jump to the previous or next Tollkeeper strike and pause. |
 | Esc | Exit training, leave the Atlas or abandon a hunt and its unbanked cargo |
 
 ## Development record
 
-Run `node tests/checkout.cjs` with Playwright and Chromium available to check a candidate. See [the four builder roles and checkout process](MASTER_DEVELOPMENT_PLAN.md#four-builder-roles) and [the measured runs](docs/RECORD.md).
+Run `node tests/checkout.cjs` with Playwright and Chromium available to test the current files. In a clean Git clone, use `node tests/gate.cjs` to test a detached checkout of the committed tree. See [the four builder roles and checkout process](MASTER_DEVELOPMENT_PLAN.md#four-builder-roles) and [the measured runs](docs/RECORD.md).
 
 - [Current master development plan](MASTER_DEVELOPMENT_PLAN.md) · scope, stages, decisions and next playable
 - [Campaign and concept gallery](docs/ZONES.md) · 30 zones, levels 1–60, plus the Hive

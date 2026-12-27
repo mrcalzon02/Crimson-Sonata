@@ -15,7 +15,9 @@ All times are ticks at 60 Hz. Inputs buffer for nine simulation ticks. Costs app
 
 The keeper grants Returning Crescent automatically before the first Atlas point can be spent. This core art is outside the 400 optional nodes. The weapon travels 17 units per tick for up to 25 ticks or until the arena boundary. It comes back at 23 units per tick toward the current hand position. After release recovery, move or dodge to change the return line. No melee or second throw until caught. The forge adds five damage to each standard melee hit. No charged input or other weapon is implemented.
 
-The Tollkeeper has 320 health. Above half it alternates Hook (39 ticks, 45 damage) with Crush (67, 70). At half it cycles Backlash, Hook, Backlash, Crush. Backlash takes 28 ticks and deals 39. Recovery windows are 45, 62 and 29 respectively for Hook, Crush and Backlash. Attack range is marked at the feet. The study uses a symmetric hit interval and no solid body collision. A production version needs directional volumes, a committed facing cue and terrain-aware projectile sweeps.
+The Tollkeeper has 320 health. Above half it alternates Hook (39 ticks, 45 damage) with Crush (67, 70). At half it cycles Backlash, Hook, Backlash, Crush. Backlash takes 28 ticks and deals 39. Recovery windows are 45, 62 and 29 respectively for Hook, Crush and Backlash. The floor bar and arrow show the committed side. Hook reaches 166 units, Crush 218 and Backlash 187. The outermost point counts as a hit. The next windup aims again.
+
+The Hunter stops 60 units from the Tollkeeper when walking. A roll can pass through if there are at least 60 units of landing room on the far side. A roll that ends inside the body settles on the side it reached during recovery. The brass effigy remains passable. A Hunter behind the attack or beyond its reach causes a miss. In-range invulnerability produces an evasion. Only the latter triggers Mirror. A windup interrupted by Bell has no impact. The project still needs terrain-aware projectile sweeps for production.
 
 ## Training and replay
 
@@ -24,6 +26,8 @@ Press T in the Hive after the keeper grants Returning Crescent. The brass target
 A duel retains the latest 256 events. Input time is the number of completed simulation ticks when the action was requested. Pose time is the tick when the action begins. A free action starts one tick later. A buffered action can take up to nine ticks. This measures simulation response only. Browser scheduling, rendering and display latency require separate measurement.
 
 P pauses play and shows up to 360 recorded frames at quarter speed. P or Esc ends review early. The replay uses recorded positions, blade state, resources, animation clock and events. Combat commands during playback are ignored. Press movement keys again after review. Retry, a fresh drill or returning to the Hive discards the recording. Nothing is written to the save.
+
+During replay press Space to pause or play. Left and right step through individual ticks. Hold Shift while stepping to move 15 ticks. The square bracket keys jump between resolved enemy strikes. A square marks a wound, a circle an evasion and a dash a miss. The caption distinguishes the two ways to miss. Each recorded impact retains its original position even if Undertow subsequently moves the enemy.
 
 ## Atlas rules
 
