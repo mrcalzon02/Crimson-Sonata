@@ -22,3 +22,7 @@ Seven original AI-generated concept sheets were made for this project on the sam
 The prototype compresses two zones and a refuge into three screens. There is one enemy, one contract, one forged improvement and one local checkpoint save. Blood is an encounter allowance refreshed on retry. The prototype does not yet model corpse harvesting, factions, economy, backup recovery, full 3D movement, real cloth or body simulation, controller support or audio. A local save can be lost if browser data is cleared. Practice builds are intentionally temporary. Validate every combined keystone interaction before content lock.
 
 Next manual run should measure time from input to first pose, directional dodge readability, heavy commitment, throw catch visibility and repeat-attempt fatigue. Compare melee-only and throw-heavy runs. Check text at 1280×720 and 1920×1080. Observe a new player reaching the keeper and finding the restored forge without verbal coaching.
+
+## Owner format correction — 26 December 2026
+
+The owner confirmed full 3D, third-person presentation and open-world zones. The 0.1.0 Canvas study is now classified as a non-production mechanics fixture; its existing verification remains valid only for that fixture. Production G00–G07 require 3D evidence. No 3D runtime or playable zone has yet been qualified. The archival foundation documents remain byte-for-byte unchanged; the current plan supersedes their tentative camera wording.

@@ -4,9 +4,9 @@
 
 An original high-fantasy cosmic-horror action RPG by Christopher Michael Vardeman. Beneath a blood-red moon, the last humans live in the Hive. Only the Luminous can touch the invaders without succumbing to them. As a Blood Hunter you live by consuming the blood of the things that destroyed your world.
 
-**First Hunt • 0.1.0** is a silent, side-view browser combat study. It covers a short Ward → Hive → Tram Grave → Hive loop. It uses placeholder articulated figures and painted backdrops to test timing and progression. The production camera, engine and platforms remain undecided.
+**First Hunt • 0.1.0** is a silent, side-view browser combat study. It covers a short Ward → Hive → Tram Grave → Hive loop. It uses placeholder articulated figures and painted backdrops to test timing and progression. **Owner-confirmed production target: fully 3D, third-person action RPG with large, freely explorable open-world zones and a traversable Hive.** The side-view study is a non-production mechanics fixture, not the intended game or its rendering architecture. Engine and platforms remain undecided. The next playable milestone must be a genuine 3D greybox.
 
-## Play locally
+## Run the archived 2D mechanics study locally
 
 [Download the source ZIP](https://github.com/mrcalzon02/Crimson-Sonata/archive/refs/heads/main.zip), extract the whole folder and open **index.html** in a desktop browser. No build or network connection is needed. For a stable save origin use a local server such as `python -m http.server 8080 --bind 127.0.0.1` and open http://127.0.0.1:8080. Browser storage for local files can vary.
 

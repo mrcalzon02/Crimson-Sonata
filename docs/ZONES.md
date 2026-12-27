@@ -1,8 +1,8 @@
 # Nyon • 30-zone campaign atlas
 
-These are production proposals. Level bands indicate intended entry and exit strength, with no forced grinding or level locks. The Hive is a separate, persistent refuge. Each two-level band has a discovery or contract followed by a mastery encounter. Start at level 1, earn level 2 in the Ward, level 3 on the first surface kill and level 4 on delivery. The prototype banks both surface levels together on delivery. From zone 03 onward each first objective and first mastery awards one level, reaching 60 in zone 30. Repeats give practice or materials only. Completing a region opens a permanent Hive lift.
+**Production format:** every zone is a genuine 3D space explored through a third-person camera. Surface zones are open-world districts or landscapes with free movement, alternate routes, vertical terrain where appropriate, optional discoveries and encounter spaces; the Hive is a fully traversable 3D hub. Ward may be a more constrained tutorial. These are production proposals. Level bands indicate intended entry and exit strength, with no forced grinding or level locks. The Hive is a separate, persistent refuge. Each two-level band has a discovery or contract followed by a mastery encounter. Start at level 1, earn level 2 in the Ward, level 3 on the first surface kill and level 4 on delivery. The prototype banks both surface levels together on delivery. From zone 03 onward each first objective and first mastery awards one level, reaching 60 in zone 30. Repeats give practice or materials only. Completing a region opens a permanent Hive lift.
 
-Each sheet reads left to right, then down. The first two zones have playable studies. Everything after Tram Grave is preproduction. Names, narrative revelations and encounters remain editable.
+Each sheet reads left to right, then down. The first two zones have non-production side-view mechanics studies only; neither constitutes a completed 3D zone. Everything after Tram Grave is preproduction. Names, narrative revelations and encounters remain editable.
 
 ## I · The abandoned line
 

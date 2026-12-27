@@ -1,5 +1,7 @@
 # First Hunt • combat and the Blood Atlas
 
+The timings and numeric distances below describe the archived 2D mechanics fixture. Preserve intent, not pixel distances, when porting to the required third-person 3D runtime. Production combat uses world-space collision and hit volumes, independent camera and targeting, and a terrain-aware returning scythe.
+
 ## Scythe
 
 All times are ticks at 60 Hz. Inputs buffer for nine simulation ticks. Costs apply on start. Dodge protection starts on tick 3 and lasts 12 ticks before modifiers. Neutral stamina recovery is 38 per second, capped at 100 before upgrades. Locked actions prevent passive recovery.
