@@ -4,13 +4,19 @@
 
 An original high-fantasy cosmic-horror action RPG by Christopher Michael Vardeman. Beneath a blood-red moon, the last humans live in the Hive. Only the Luminous can touch the invaders without succumbing to them. As a Blood Hunter you live by consuming the blood of the things that destroyed your world.
 
-## First Hunt 0.2.0 · playable 3D greybox
+## First Hunt 0.2.1 · playable 3D greybox
 
 [Download source](https://github.com/mrcalzon02/Crimson-Sonata/archive/refs/heads/main.zip), extract it and import **prototype/project.godot** in Godot 4.8. Press F5. From a terminal run `godot --path prototype` from the repository root. No plugins required.
 
 Walk north between the beds. Press E beside the keeper beneath the cage lift. Pass under the broken trams, explore the western platform and eastern shrine for optional logs, then follow the gold heading to the Tollkeeper. Sidestep its red attack sector. After the kill, collect the pump cells with E and carry them back to the keeper. The six bed lamps change color on delivery.
 
-Move with WASD, sprint with Shift, orbit with the mouse or arrows, zoom with the wheel. Esc releases the mouse and left click recaptures it. Space dodges, J and K attack, R throws after the keeper unlocks it, Tab toggles lock and E interacts or retries. Progress lasts for the session. The Blood Atlas, blood and flask systems remain in the earlier study.
+Move with WASD, sprint with Shift, orbit with the mouse or arrows, zoom with the wheel. Esc releases the mouse and left click recaptures it. Space dodges, J and K attack, R throws after the keeper unlocks it, Tab toggles lock and E interacts or retries. Defeat the Pallbearer and use E nearby to harvest blood once. Q casts and F drinks a flask. Explore the medical tram under the western station clock for the third log. Release the platform console with E to open the rescue ramp. After delivery, use the forge east of the keeper, then speak to the keeper to repeat the boss for practice.
+
+**Blood Atlas** · Press G in the Hive after meeting the keeper. Click or use arrow keys to inspect the 400 nodes. Enter invests or refunds. Backspace twice resets the build. G or Esc closes the wheel. This hunt reaches level 4 on delivery, so outer keystones remain previews.
+
+**Controller** · Left stick moves, click and hold to sprint. Right stick orbits, click to lock on. D-pad up/down zooms. A dodges, B interacts, X/Y attack, RB throws, LB casts and D-pad left heals. Start opens the Atlas. Navigate with the D-pad, select with A and close with B or Start.
+
+**Checkpoints** · Two alternating records under Godot’s user data directory retain progression, logs, shortcut, Atlas, harvest, blood, cargo, clinic and forge. Reopening resumes in the Ward, Hive or at the cache with unbanked cells. Encounters, health and flasks reset on reload. Death before delivery forfeits carried cells and refunds any provisional cargo build. Practice kills cannot award cargo.
 
 [3D test record](docs/3D_CHECKS.md)
 

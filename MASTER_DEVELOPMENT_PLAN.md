@@ -1,6 +1,6 @@
 # Crimson Sonata • master development plan
 
-**Planning revision 0.1.1 • 26 December 2026**  
+**Planning revision 0.2.1 • 27 December 2026**  
 [Design bible](docs/foundation/DESIGN_BIBLE.md) · [First Hunt](README.md) · [Zone atlas](docs/ZONES.md) · [Combat and builds](docs/SYSTEMS.md)
 
 Crimson Sonata is independent. This plan supersedes the original scheduling assumptions and incorporates the owner's confirmed scythe, adult female lead, punishing combat, 30 zones, 60 levels and roughly 400 connected skills. The first upgrade is a spinning throw that returns to the hand. Light and heavy attacks are standard. Additional weapons and charge mechanics are deferred. No release date has been set.
@@ -20,11 +20,17 @@ The first sound in the ward should be a call bell. No one answers. The first tri
 - **RPG.** One connected allocation graph, limited points, competing gear and blood decisions, factions with conflicting uses for the same cargo. Luminous immunity remains absolute. The costs of consuming blood are tactical and political.
 - **World.** Keep a recognizably modern ruin beneath each alien intrusion. The surface changes from invasion at street scale to broken planetary geography. The refuge changes at human scale. Use the five regional sheets to maintain a distinct horizon, route, combat lesson and return consequence in each zone.
 
+## Current 3D implementation
+
+[First Hunt 0.2.1](docs/3D_CHECKS.md) is the active Godot candidate. The table below retains the initial study as a baseline. Use the 3D test record for current evidence. The cloud tests now cover traversal, camera collision, combat, the Atlas, save recovery, the clinic and a repeatable hunt. Desktop export, visual review and hardware qualification are still open.
+
+Next, capture four live views on Windows and inspect camera recovery, warning sectors and the Atlas at both 720p and 1080p. Repeat the Linux suite on the Hub. Measure both routes with a first-time player before expanding the next district.
+
 ## Eight gates
 
 A passing fixture is evidence for a specific behavior. Gates close after integrated hands-on review. Current evidence is [logged separately](docs/RECORD.md).
 
-| Gate | Existing work | Next deliverable and acceptance |
+| Gate | Initial study | Next deliverable and acceptance |
 |---|---|---|
 | G00 Definition | Foundations migrated, art references, scope, browser test harness | Qualify a genuine third-person 3D greybox in a candidate engine (Godot 3D is proposed); record engine and platform decision, reproducible launch, 3D meshes and colliders, independent camera, target hardware performance and export. The browser fixture is only a rules reference. |
 | G01 Movement | Single-axis locomotion, facing and dodge | Implement camera-relative movement on a 3D ground plane, gravity, slopes, stairs, collision, orbit/zoom, obstruction recovery, lock-on/off and controller bindings. Run corner, slope and behind-target tests at 30/60/120 display Hz. |

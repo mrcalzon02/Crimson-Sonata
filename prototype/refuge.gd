@@ -86,3 +86,17 @@ void sky(){
 		block(Vector3(i*.31,12,73),Vector3(.06,6,.06),IRON)
 	block(Vector3(-1.6,.75,73),Vector3(.66,1.5,.55),"802337",true)
 	block(Vector3(-1.6,1.68,73),Vector3(.42,.42,.42),"d5bc9c")
+
+func build_forge(p:Vector3):
+	block(p+Vector3.UP*.52,Vector3(1.9,1.04,1.2),IRON,true)
+	block(p+Vector3.UP*1.06,Vector3(1.7,.10,1),"db5029",false,true)
+	for i in range(-3,4):
+		block(p+Vector3(i*.23,1.15,0),Vector3(.09,.11,1.05),IRON)
+	block(p+Vector3(.7,1.6,0),Vector3(.6,1.4,1.3),"52403b",true)
+	block(p+Vector3(.7,3,0),Vector3(.45,2,1),IRON)
+	var fire=OmniLight3D.new()
+	add_child(fire)
+	fire.position=p+Vector3.UP*1.65
+	fire.light_color=Color("ff6925")
+	fire.omni_range=4.2
+	fire.light_energy=3

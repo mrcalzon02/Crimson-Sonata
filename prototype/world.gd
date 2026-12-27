@@ -10,6 +10,13 @@ const BONE = "aba294"
 const AMBER = "ffb054"
 const RED = "ff3545"
 const TEAL = "77e4db"
+const SWITCH := Vector3(-17.5,5,3.5)
+const MANIFEST := Vector3(-28,5,-4.8)
+const SPAN := 9.5
+const RISE := 5.0
+var shortcut_open := false
+var ramp := StaticBody3D.new()
+var indicator := StandardMaterial3D.new()
 var batches := {}
 var body := StaticBody3D.new()
 var rng := RandomNumberGenerator.new()
@@ -84,7 +91,9 @@ func _station() -> void:
             _box(Vector3(-24.5,7,s*z),Vector3(0.36,4,0.36),TRIM,true)
         _box(Vector3(-21,9,s*8),Vector3(9,0.4,12),IRON,true)
         _box(Vector3(-17,8.72,s*8),Vector3(0.15,0.15,12),AMBER)
-    _tram(Vector3(-28,6.7,0), Basis.IDENTITY, true)
+    _medical_car()
+    _clock()
+    _rescue_ramp()
 
 func _tram(p:Vector3, r:Basis, solid:=true) -> void:
     _box(p,Vector3(3.4,3.4,15),BONE,solid,r)
@@ -178,3 +187,117 @@ func _skyline() -> void:
             _box(p+Vector3(0,h/2,s*w*0.43),Vector3(w+0.4,h+2,0.25),IRON)
         _box(p+Vector3(0,h+1,0),Vector3(0.21,5,0.21),IRON)
         _box(p+Vector3(0,h+3.5,0),Vector3(0.25,0.32,0.25),RED)
+
+func _medical_car() -> void:
+    # Raised rail bed and a short footbridge into a converted emergency car.
+    _box(Vector3(-28,4.77,0),Vector3(4,0.46,16),IRON,true)
+    _box(Vector3(-25.75,4.8,0),Vector3(0.5,0.4,3.8),TRIM,true)
+    _box(Vector3(-28,8.85,0),Vector3(4.3,0.3,16.4),BONE,true)
+    for s in [-1,1]:
+        _box(Vector3(-28,2.35,6*s),Vector3(3.6,4.7,1),STONE,true)
+        _box(Vector3(-28,6.85,7.9*s),Vector3(4,3.7,0.2),BONE,true)
+        _box(Vector3(-28,7.15,7.9*s),Vector3(3.4,1.55,0.26),GLASS)
+        _box(Vector3(-28,6.05,7.9*s),Vector3(4.1,0.32,0.26),RUST)
+        _box(Vector3(-28,8.65,4*s),Vector3(0.15,0.08,6.7),AMBER)
+        _box(Vector3(-28,5.02,4*s),Vector3(0.055,0.03,6.7),TRIM)
+        # Match the ivory panels, crimson stripe and dark windows of the wrecks.
+        var x:float = -28+1.9*s
+        _box(Vector3(x,8.43,0),Vector3(0.23,0.56,16),BONE,true)
+        for side in [-1,1]:
+            _box(Vector3(x,5.71,side*4.95),Vector3(0.2,1.42,6.1),BONE,true)
+            _box(Vector3(x,6.05,side*4.95),Vector3(0.24,0.32,6.1),RUST)
+        for z in [-6,-4,-2,2,4,6]:
+            _box(Vector3(x,7.3,z),Vector3(0.2,1.88,0.15),TRIM,true)
+        # Six empty cots, six unplugged cardiac monitors. The aisle stays clear.
+        for z in [-5.9,-3.25,4.6]:
+            _box(Vector3(-28+1.35*s,5.29,z),Vector3(0.8,0.58,2.1),IRON,true)
+            _box(Vector3(-28+1.35*s,5.62,z),Vector3(0.84,0.12,2.13),BONE)
+            _box(Vector3(-28+1.35*s,5.73,z-0.76),Vector3(0.6,0.14,0.44),"eadbc8")
+            _box(Vector3(-28+1.7*s,6.05,z-0.78),Vector3(0.27,0.4,0.62),GLASS)
+            _box(Vector3(-28+1.7*s,6.02,z-0.78),Vector3(0.29,0.037,0.44),RED)
+            _line(Vector3(-28+1.52*s,5.9,z-0.72),Vector3(-28+1.2*s,5.7,z),0.035,IRON)
+    _box(Vector3(-29.9,6.8,0),Vector3(0.2,3.7,3.8),RUST,true)
+    _box(Vector3(-29.78,6.85,0),Vector3(0.08,1.55,0.48),BONE)
+    _box(Vector3(-29.78,6.85,0),Vector3(0.08,0.48,1.55),BONE)
+    _box(Vector3(-25.86,8.42,0),Vector3(0.08,0.11,3.8),TEAL)
+    var lantern := OmniLight3D.new()
+    lantern.position = Vector3(-28,7.9,-1)
+    lantern.light_color = Color("ffcd88")
+    lantern.omni_range = 6
+    lantern.light_energy = 1.4
+    add_child(lantern)
+
+func _clock() -> void:
+    # Stopped at 06:17. Both approaches see the same face.
+    _box(Vector3(-21,11,6),Vector3(1.8,4,1.8),IRON)
+    var center := Vector3(-21,15,6)
+    for yaw in [0,PI/2,PI,3*PI/2]:
+        var frame := Basis(Vector3.UP,yaw)
+        var dial := center + frame.z*3.15
+        _box(dial,Vector3(6.3,6.3,0.22),IRON,false,frame)
+        for i in 36:
+            var a := i*TAU/36
+            var radial := frame.x*sin(a)+Vector3.UP*cos(a)
+            var next := frame.x*sin(a+TAU/36)+Vector3.UP*cos(a+TAU/36)
+            var front := dial+frame.z*0.16
+            _line(front+radial*2.95,front+next*2.95,0.11,AMBER)
+            if i%3 == 0:
+                _line(front+radial*2.35,front+radial*2.72,0.15,BONE)
+        for hand in [17.0/60,6.0/12+17.0/720]:
+            var angle:float = hand*TAU
+            var d := frame.x*sin(angle)+Vector3.UP*cos(angle)
+            var pin := dial+frame.z*0.21
+            _line(pin,pin+d*(2.2 if hand<0.5 else 1.45),0.17,AMBER)
+    _box(center+Vector3.UP*3.3,Vector3(6.9,0.45,6.9),TRIM)
+    _box(center-Vector3.UP*3.3,Vector3(6.9,0.45,6.9),TRIM)
+
+func _rescue_ramp() -> void:
+    # Both visuals and collision share the same hinge. No respawn or teleport.
+    ramp.name = "RescueRamp"
+    ramp.position = Vector3(-16.5,RISE,0)
+    add_child(ramp)
+    var length := Vector2(SPAN,RISE).length()
+    var deck := CollisionShape3D.new()
+    var shape := BoxShape3D.new()
+    shape.size = Vector3(length,0.32,3.8)
+    deck.shape = shape
+    deck.position = Vector3(length/2,-0.16,0)
+    ramp.add_child(deck)
+    _panel(deck.position,shape.size,IRON)
+    for s in [-1,1]:
+        _panel(Vector3(length/2,0.015,s*1.78),Vector3(length,0.05,0.1),TEAL)
+        _panel(Vector3(length/2,-0.35,s*1.78),Vector3(length,0.07,0.1),TRIM)
+    for i in 13:
+        _panel(Vector3(0.38+i*0.825,0.011,0),Vector3(0.09,0.022,3.45),TRIM)
+    # The signal is visible from both the landing and the ground.
+    _box(SWITCH+Vector3.UP*0.56,Vector3(0.55,1.12,0.55),IRON,true)
+    var lamp := MeshInstance3D.new()
+    lamp.mesh = BoxMesh.new()
+    lamp.mesh.size = Vector3(0.58,0.22,0.58)
+    lamp.position = SWITCH+Vector3.UP*1.2
+    lamp.material_override = indicator
+    indicator.emission_enabled = true
+    add_child(lamp)
+    _sync_ramp()
+
+func _panel(pos:Vector3,size:Vector3,paint:String) -> void:
+    var panel := MeshInstance3D.new()
+    panel.mesh = BoxMesh.new()
+    panel.mesh.size = size
+    panel.position = pos
+    var material := StandardMaterial3D.new()
+    material.albedo_color = Color(paint)
+    if paint == TEAL:
+        material.emission_enabled = true
+        material.emission = Color(TEAL)
+    panel.material_override = material
+    ramp.add_child(panel)
+
+func _sync_ramp() -> void:
+    ramp.rotation.z = -atan2(RISE,SPAN) if shortcut_open else PI/2
+    indicator.emission = Color(TEAL if shortcut_open else RED)
+    indicator.albedo_color = indicator.emission
+
+func open_shortcut() -> void:
+    shortcut_open = true
+    _sync_ramp()

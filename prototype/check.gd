@@ -10,6 +10,7 @@ func check(ok, label):
 
 func run():
 	game=load("res://main.tscn").instantiate()
+	game.slot=""
 	root.add_child(game)
 	var p=game.player
 	var f=game.fight
