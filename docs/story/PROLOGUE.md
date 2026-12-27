@@ -245,7 +245,7 @@ Some went into the upper world and never returned.
 
 Their names were written beside the entrance.
 
-The people in the refuge argued over the Huntsmen's rights and responsibilities. What did they owe the others? Who could demand that a Hunter undertake an expedition? Who should decide whether the scarce resources brought back were used for the infirmary, the kitchens, or the next generation of weapons?
+The people in the refuge argued over the Blood Hunters' rights and responsibilities. What did they owe the others? Who could demand that a Hunter undertake an expedition? Who should decide whether the scarce resources brought back were used for the infirmary, the kitchens, or the next generation of weapons?
 
 And how much of the enemy could humanity accept into its own hands before the idea of victory became indistinguishable from destruction?
 
@@ -405,7 +405,7 @@ A thread moved upon the wall. Beyond it lay the old ward, a place from which no 
 
 The keeper hesitated.
 
-There were only so many living Hunters. There was also the filament on the wall, and the missing salvage crew, and six people in a clinic whose dwindling power had just become another entry in a ledger. The living made their claims upon him. So did the dead.
+There were only so many living Hunters. There was also the filament on the wall, and the silent route through the Tram Grave, and six people in a clinic whose dwindling power had just become another entry in a ledger. The living made their claims upon him. So did the dead.
 
 He set a lamp into its bracket beside the barred door.
 
