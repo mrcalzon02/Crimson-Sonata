@@ -70,8 +70,9 @@ const patterns=[
  {name:'BACKLASH',wind:28,range:187,damage:39,rest:29}
 ];
 class Duel{
- constructor(ids,sharpened=false){
-  this.b=build(ids);this.x=250;this.y=920;this.hp=this.b.health;this.sp=this.b.stamina;
+ constructor(ids,sharpened=false,training=false){
+  this.training=training;this.ticks=0;this.events=[];this.totalDamage=0;
+  this.b=build(ids);this.x=250;this.y=training?550:920;this.hp=this.b.health;this.sp=this.b.stamina;
   this.foe=320;this.blood=this.has(19)?3:1;this.flasks=this.has(19)?0:2;
   this.t=0;this.dir=1;this.blade=null;this.inv=0;this.flash=0;this.hit=0;
   this.count=0;this.wait=0;this.wind=0;this.freeze=0;this.sharp=sharpened?5:0;
@@ -81,7 +82,18 @@ class Duel{
  get gap(){return Math.abs(this.y-this.x)}
  get phase(){return this.foe<=160?2:1}
  get done(){return this.foe<=0||this.hp<=0}
- push(name){if(attacks[name])this.queue={name,life:9}}
+ // Input is stamped between ticks. The first possible pose is one tick later.
+ trace(type,action,details){
+  if(this.events.length>=256)this.events.shift();
+  // Replays can share immutable records after the live buffer advances.
+  this.events.push(Object.freeze({tick:this.ticks,type,action,...details}));
+ }
+ push(name){
+  if(this.done||!Object.hasOwn(attacks,name))return;
+  if(this.queue)this.trace('replaced',this.queue.name,{inputTick:this.queue.inputTick});
+  this.trace('input',name);
+  this.queue={name,inputTick:this.ticks};
+ }
  start(name,move){
   const b=this.b;
   if(this.blade&&['throw','light','heavy'].includes(name))return;
@@ -99,24 +111,37 @@ class Duel{
   }
   if(name==='heavy'&&this.has(10)){impact+=14;end+=14}
   this.dir=name==='roll'&&move?move:Math.sign(this.y-this.x)||1;
+  const inputTick=this.queue?.inputTick??this.ticks;
+  this.trace('pose',name,{inputTick,latency:this.ticks-inputTick});
   this.sp-=cost;this.action=name;this.t=0;this.impact=impact;this.end=end;this.queue=null;
  }
- strike(damage){
-  this.foe=Math.max(0,this.foe-Math.round(damage));this.hit=8;
+ strike(damage,source=this.action){
+  // Credit actual health removed in a hunt. The post absorbs unlimited damage.
+  damage=Math.round(damage);
+  if(!this.training){
+   damage=Math.min(this.foe,damage);
+   this.foe-=damage;
+  }
+  if(!damage)return;
+  this.hit=8;this.totalDamage+=damage;
+  this.trace('hit',source,{damage});
  }
  resolve(){
   const a=this.action,b=this.b;
   const power=(this.has(16)?3:1)*(this.has(3)&&this.hp<b.health*.35?2:1);
   if(a==='throw'){
    this.blade={x:this.x,dir:this.dir,back:false,hit:false,ticks:0};
+   this.trace('release',a);
   }else if(a==='heal'){
+   const before=this.hp;
    this.hp=Math.min(b.health,this.hp+b.healing);
+   this.trace('heal',a,{amount:this.hp-before});
    if(this.has(17)){this.sp=b.stamina;this.inv=45}
   }else if(a==='cast'){
    if(this.has(13))this.freeze=80;
    if(this.has(14))this.hp=Math.min(b.health,this.hp+55);
    if(!this.has(13)&&!this.has(14))this.strike(b.spell*(this.has(16)?3:1));
-   if(this.has(18))this.y=Math.max(55,Math.min(1225,this.x+this.dir*78));
+   if(this.has(18)&&!this.training)this.y=Math.max(55,Math.min(1225,this.x+this.dir*78));
   }else if(a==='light'||a==='heavy'){
    const heavy=a==='heavy', reach=(b.reach+(heavy?26:0))*(heavy&&this.has(10)?3:1);
    if(this.gap>reach||(this.y-this.x)*this.dir<0)return;
@@ -136,19 +161,26 @@ class Duel{
   else blade.x=Math.max(12,Math.min(1268,from+blade.dir*17));
   // Sweep the whole tick. Each pass owns a single damage opportunity.
   if(!blade.hit&&this.y>=Math.min(from,blade.x)-24&&this.y<=Math.max(from,blade.x)+24){
-   this.strike((blade.back?23:14)*(this.has(16)?3:1));
+   this.strike((blade.back?23:14)*(this.has(16)?3:1),blade.back?'return':'outbound');
    blade.hit=true;
   }
-  if(blade.back&&blade.x===this.x)this.blade=null;
-  else if(!blade.back&&(blade.ticks>=25||blade.x===12||blade.x===1268)){
+  if(blade.back&&blade.x===this.x){
+   this.trace('catch','throw',{during:this.action});
+   this.blade=null;
+  }else if(!blade.back&&(blade.ticks>=25||blade.x===12||blade.x===1268)){
+   this.trace('turn','throw',{reason:blade.x===12||blade.x===1268?'wall':'range'});
    blade.back=true;blade.hit=false;
   }
  }
  step(move=0){
   if(this.done)return;
+  this.ticks++;
   this.hit=Math.max(0,this.hit-1);this.flash=Math.max(0,this.flash-1);
   this.inv=Math.max(0,this.inv-1);
-  if(this.queue&&--this.queue.life<0)this.queue=null;
+  if(this.queue&&this.ticks-this.queue.inputTick>9){
+   this.trace('expired',this.queue.name,{inputTick:this.queue.inputTick});
+   this.queue=null;
+  }
   if(this.queue&&(!this.action||(this.has(6)&&this.queue.name==='roll'&&
     ['heavy','light'].includes(this.action)&&this.t>=this.impact)))this.start(this.queue.name,move);
   if(!this.action){
@@ -169,17 +201,28 @@ class Duel{
   this.flight();
   if(this.done)return;
   if(this.freeze){this.freeze--;return}
+  if(this.training)return;
   if(this.wait){this.wait--;return}
   if(this.wind){
    if(--this.wind===0){
     const p=this.pattern;this.wait=p.rest;
     if(this.gap<=p.range){
-     if(this.inv){if(this.has(15))this.strike(38)}
+     if(this.inv){
+      this.trace('evade',p.name);
+      if(this.has(15))this.strike(38,'counter');
+     }
      else{
       const brace=this.has(8)&&this.action==='heavy'&&this.t<this.impact;
-      this.hp=Math.max(0,this.hp-Math.round(p.damage*(1-this.b.armor/100)*(brace?.25:1)));
+      const damage=Math.min(this.hp,Math.round(p.damage*(1-this.b.armor/100)*(brace?.25:1)));
+      this.hp-=damage;
+      this.trace('wound',p.name,{damage});
       this.flash=12;
-      if(this.has(1))this.strike(35);
+      // Resolve runs before enemy damage. A flask on its impact tick already worked.
+      if(this.action==='heal'&&this.t<this.impact){
+       this.trace('interrupt','heal');
+       this.action='';
+      }
+      if(this.has(1))this.strike(35,'reflect');
       if(!this.hp&&this.has(0)&&!this.revived){this.revived=true;this.hp=Math.min(30,this.b.health)}
      }
     }

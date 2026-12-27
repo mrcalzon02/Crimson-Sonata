@@ -3,6 +3,7 @@ const $=id=>document.getElementById(id);
 const c=$('scene').getContext('2d'), m=$('map').getContext('2d');
 const gold='#e7bb7e', ivory='#fff2df', red='#dd4057', dark='#100d15', tau=Math.PI*2;
 let screen='title', trial=false, selected=0, fight, clock=0, walk=0, pos=180, facing=1, moving=false;
+let replay, trainingOrigin;
 let save={level:1,ids:[],accepted:false,restored:false,edge:false,blood:1};
 const saveKey='sonata.first-hunt.v1';
 let volatile=false;
@@ -88,9 +89,13 @@ function toggleMap(){
  $('atlas').hidden=!$('atlas').hidden;keys.clear();if(!$('atlas').hidden)atlas();
 }
 $('closeMap').onclick=toggleMap;
-function hive(x=205){screen='hive';pos=x;facing=1;keys.clear()}
-function hunt(){
- fight=new Duel(active(),save.edge);
+function hive(x=205){
+ screen='hive';pos=x;facing=1;keys.clear();replay=null;fight=null;
+}
+function hunt(training=false){
+ if(training&&screen==='hive')trainingOrigin=pos;
+ replay=new HuntReplay();
+ fight=new Duel(active(),save.edge,training);
  if(!trial)fight.blood=save.blood;
  screen='duel';keys.clear();
 }
@@ -120,8 +125,14 @@ addEventListener('keydown',e=>{
   }else if(k==='enter'&&e.target.tagName!=='BUTTON')change();
   return;
  }
+ if(replay?.playing){
+  if(k==='p'||k==='escape')replay.stop();
+  return;
+ }
+ if(k==='p'&&replay){keys.clear();replay.start();return}
+ if(k==='t'&&((screen==='hive'&&save.accepted)||(screen==='duel'&&fight.training)))return hunt(true);
  keys.add(k);
- if(k==='escape'&&['duel','fallen','practice','cargo'].includes(screen))return hive(930);
+ if(k==='escape'&&['duel','fallen','practice','cargo'].includes(screen))return hive(fight.training?trainingOrigin:930);
  if(k==='enter'||k==='e')interact();
  else if(screen==='duel')fight.push(({r:'throw',j:'light',k:'heavy',' ':'roll',q:'cast',f:'heal'})[k]);
 });
@@ -129,23 +140,27 @@ addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 addEventListener('blur',()=>keys.clear());
 function tick(){
  if(!$('atlas').hidden)return;
+ if(replay?.playing){replay.step();return}
  clock++;
  const move=Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
  moving=!!move;
  if(move)walk+=.23;
  if(screen==='duel'){
   fight.step(move);
+  replay.record(fight,clock,walk,moving);
   if(fight.hp<=0)screen='fallen';
-  else if(fight.foe<=0)screen=trial||save.restored?'practice':'cargo';
+  else if(!fight.training&&fight.foe<=0)screen=trial||save.restored?'practice':'cargo';
  }else if(screen==='cargo'){fight.x=Math.max(55,Math.min(1225,fight.x+5*move));fight.dir=move||fight.dir}
  else if(['ward','hive'].includes(screen)){pos=Math.max(55,Math.min(1225,pos+move*5));facing=move||facing}
 }
-function background(place,x){
+function background(place,x,clock){
  rect(0,0,1280,720,'#211b29');
  const img=images[place==='hive'?'hive':'01-06'];
  const pan=(x-640)*.04;
  if(img.naturalWidth){
-  if(place==='hive')c.drawImage(img,-105-pan,0,1490,745);
+  // Keep the painted hunter on the title screen and out of the playable lane.
+  if(place==='hive'&&screen==='title')c.drawImage(img,-105-pan,0,1490,745);
+  else if(place==='hive')c.drawImage(img,-520-pan,-88,1840,920);
   else c.drawImage(img,place==='ward'?2:514,2,508,280,-45-pan,0,1370,720);
  }
  const g=c.createLinearGradient(0,0,0,720);
@@ -164,7 +179,7 @@ function ground(){
   line(c,x,579,x+5,591,'#372631',3);
  }
 }
-function hunter(x,dir,d){
+function hunter(x,dir,d,clock,walk,moving){
  const step=moving&&!d?.action?Math.sin(walk):0;
  c.save();c.translate(x,564);c.scale(dir,1);
  if(d?.inv)c.globalAlpha=.58;
@@ -173,7 +188,10 @@ function hunter(x,dir,d){
  }
  const cut=d&&['light','heavy'].includes(d.action);
  const u=cut?Math.max(0,Math.min(1,(d.t-d.impact+6)/12)):0;
- const lean=cut?Math.sin(u*Math.PI)*.32:0;
+ const windup=d?.action==='throw'&&!d.blade;
+ const drinking=d?.action==='heal'&&d.t<=25;
+ const channel=d?.action==='cast'&&d.t<26;
+ const lean=cut?Math.sin(u*Math.PI)*.32:windup?-.16:drinking?-.09:0;
  const stroke=(x,y,a,b,col,w)=>line(c,x,y,a,b,col,w);
  c.lineCap='round';
  for(const j of [-1,1]){
@@ -191,9 +209,14 @@ function hunter(x,dir,d){
  oval(c,3,-60,11,14,'#d7997c');oval(c,-2,-67,13,9,ivory);
  c.strokeStyle='#eadbcd';c.lineWidth=8;c.beginPath();c.moveTo(-10,-64);c.bezierCurveTo(-44,-74,-23,-31,-54+sway,-19);c.stroke();
  stroke(-13,-46,25,-25,'#291c25',10);oval(c,-10,-44,12,8,'#aa844c');
- stroke(11,-48,27,-25,'#751932',7);
+ if(drinking||channel||windup){
+  const px=drinking?18:windup?0:46,py=drinking?-56:windup?-23:-42;
+  stroke(11,-48,24,-30,'#751932',8);stroke(24,-30,px,py,'#973449',7);
+  if(drinking){oval(c,px,py,6,8,'#86e4bc');stroke(14,-60,19,-60,gold,3)}
+  if(channel){oval(c,px,py,9+d.t*.5,9+d.t*.5,'#f6456766');oval(c,px,py,6,6,red)}
+ }else stroke(11,-48,27,-25,'#751932',7);
  if(!d?.blade){
- c.translate(27,-25);c.rotate(cut?-1.2+u*2.7:.35+Math.sin(clock/28)*.06);
+ c.translate(27,-25);c.rotate(cut?-1.2+u*2.7:windup?-.5-d.t*.1:.35+Math.sin(clock/28)*.06);
  stroke(0,70,0,-114,'#1b1015',7);stroke(-2,70,-2,-114,gold,1.8);
  c.fillStyle='#f3e5ce';c.beginPath();c.moveTo(-12,-116);c.quadraticCurveTo(64,-133,87,-47);
  c.quadraticCurveTo(56,-104,-8,-96);c.fill();oval(c,0,-106,6,6,red);
@@ -215,7 +238,7 @@ function hunter(x,dir,d){
  }
  if(d?.action==='cast'&&d.t>=12&&d.t<26)line(c,x,475,d.y,430,red,26-d.t);
 }
-function enemy(d){
+function enemy(d,clock){
  const x=d.y, charge=d.wind?1-d.wind/d.pattern.wind:0;
  const y=427+Math.sin(clock/13)*10-42*charge;
  if(d.wind){
@@ -239,12 +262,13 @@ function mark(x,str,on=true){
  if(on){c.shadowBlur=25;c.shadowColor=gold}
  line(c,x,489,x,560,on?gold:'#777',3);oval(c,x,480,6,9,on?ivory:'#777');c.shadowBlur=0;
  const a=Math.min(1160,Math.max(119,x));
- rect(a-108,419,216,36,'#100e18bc');ui(str,a,443,16,on?ivory:'#b0a2aa','center');
+ rect(a-108,309,216,36,'#100e18e6');ui(str,a,333,16,on?ivory:'#b0a2aa','center');
 }
 function bar(x,y,w,v,col){rect(x,y,w,10,'#42343e');rect(x,y,w*v,10,col)}
 function draw(){
- const battle=['duel','fallen','practice','cargo'].includes(screen),d=fight;
- background(battle?'tram':screen==='ward'?'ward':'hive',battle?d.x:pos);
+ const snapshot=replay?.current(), d=snapshot?.d??fight, time=snapshot?.clock??clock;
+ const battle=['duel','fallen','practice','cargo'].includes(screen);
+ background(d?.training?'hive':battle?'tram':screen==='ward'?'ward':'hive',battle?d.x:pos,time);
  if(screen==='title'){
   rect(0,0,1280,720,'#0b07116b');
   ui('N Y O N     /     F I R S T   H U N T',640,209,17,gold,'center');
@@ -263,41 +287,64 @@ function draw(){
    hint='Every bed holds a body. The call bell is ringing in yours.';
    mark(1100,'E   ·   Follow the bell');
   }else{
-   if(save.accepted)help+='       ·       G    Blood Atlas';
-   mark(425,save.restored?'Clinic   /   Online':'E   ·   Ward keeper');
+   if(save.accepted)help+='       ·       G    Blood Atlas       ·       T    Training';
    mark(700,save.edge?'Scythe    +5':save.restored?'E   ·   Hone scythe':'Forge   /   Offline',save.restored);
    mark(1100,trial||save.restored?'E   ·   Practice':'E   ·   Tram Grave',save.accepted||trial);
    if(save.restored){
     for(let i=0;i<6;i++){rect(327+i*34,290,23,74,'#ffd68988');oval(c,339+i*34,340,32,59,'#ffbb581a')}
    }
+   mark(425,save.restored?'Clinic   /   Online':save.accepted?'Ward keeper':'E   ·   Ward keeper');
    if(save.accepted||trial)ui('R    /    RETURNING CRESCENT     •     First scythe art',55,99,16,ivory);
    hint=trial?'Trial hunt   /   Your build is temporary. No contract rewards.':
     save.restored?'“Hear that? Six pumps working again. Six beds we can fill.”':
     save.accepted?'“The last tram carried our pump cells. Kill the Tollkeeper and bring them home.”':
     '“You came out of that ward alive?”   Speak to the keeper at the first lamp.';
   }
-  hunter(pos,facing);
+  hunter(pos,facing,null,clock,walk,moving);
  }else{
   ui('BLOOD HUNTER     /     '+d.hp+' HP',55,52,17,ivory);
   bar(55,68,338,d.hp/d.b.health,red);bar(55,84,338,d.sp/d.b.stamina,'#80d8bb');
   ui('Blood   '+d.blood+'     •     Flasks   '+d.flasks+(trial?'     •     TRIAL':''),55,121,16,gold);
-  ui('THE TOLLKEEPER    /    '+(d.phase===1?'I':'II'),1225,52,17,ivory,'right');
-  bar(840,68,385,d.foe/320,'#de735c');
-  if(d.foe>0)enemy(d);
-  if(screen==='cargo')mark(1100,'E   ·   Pump cells');
-  hunter(d.x,d.dir,screen==='duel'?d:null);
+  if(d.training){
+   trainingHud(d);trainingTarget(d);
+  }else{
+   ui('THE TOLLKEEPER    /    '+(d.phase===1?'I':'II'),1225,52,17,ivory,'right');
+   bar(840,68,385,d.foe/320,'#de735c');
+   if(d.foe>0)enemy(d,time);
+  }
+  if(!snapshot&&screen==='cargo')mark(1100,'E   ·   Pump cells');
+  hunter(d.x,d.dir,snapshot||screen==='duel'?d:null,time,snapshot?.walk??walk,snapshot?.moving??moving);
   if(d.blade)ui(d.blade.back?'CATCH   /   Returning':'SCYTHE   /   In flight',55,152,16,ivory);
-  hint=screen==='cargo'?'Recover the pump cells and return to the Hive.':
+  if(snapshot){
+   replayHud(d);
+   return;
+  }
+  const interruption=d.events.findLast(e=>e.type==='interrupt');
+  hint=d.training?'Throw through the ring. Dodge as the blade returns.':
+    screen==='cargo'?'Recover the pump cells and return to the Hive.':
+    interruption&&d.ticks-interruption.tick<75?'Flask interrupted. Drink during a longer opening.':
     'Dodge as the pale line fills. Punish the recovery.';
-  help='A / D   Move     J   Cut     K   Reap     R   Throw     Space   Dodge     Q   Blood     F   Flask     Esc   Retreat';
+  help='A / D   Move     J   Cut     K   Reap     R   Throw     Space   Dodge     Q   Blood     F   Flask     P   Replay     '+
+    (d.training?'T   Reset     Esc   Hive':'Esc   Retreat');
   if(screen==='fallen'||screen==='practice'){
    rect(0,0,1280,720,'#0a0713be');
    text(screen==='fallen'?'The bell tolls again':'Hunt complete',640,342,67,ivory,'center');
-   ui(screen==='fallen'?'ENTER   /   Retry             ESC   /   Hive':'ESC   /   Return to the Hive',640,406,21,gold,'center');
+   ui((screen==='fallen'?'ENTER   /   Retry           ':'')+'P   /   Replay           ESC   /   Hive',640,406,21,gold,'center');
    return;
   }
  }
  text(hint,640,629,23,ivory,'center');ui(help,640,682,17,gold,'center');
+}
+function replayHud(d){
+ const last=d.events.findLast(e=>e.type!=='input');
+ const detail=last?last.action+'  ·  '+last.type+
+  (last.damage!=null?'  '+last.damage+' HP':last.latency!=null?'  +'+last.latency+' ticks':'')+
+  '   /   tick '+last.tick:'Approach';
+ bar(55,596,1170,replay.progress,gold);
+ ui('REPLAY    /    ¼ SPEED',55,647,18,gold);
+ text(detail,640,647,24,ivory,'center');
+ ui('TICK    '+d.ticks,1225,647,18,gold,'right');
+ ui('P  or  Esc    Return to the hunt',640,688,16,ivory,'center');
 }
 let prev=performance.now(),acc=0;
 function frame(now){

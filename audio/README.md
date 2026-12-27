@@ -1,6 +1,6 @@
 # Crimson Sonata audio
 
-These seven MP3s retain their original filenames, tags and audio. [First Hunt 0.1.0](../README.md) runs silently. The recordings have no assigned in-game cues yet.
+These seven MP3s retain their original filenames, tags and audio. [First Hunt 0.2.0](../README.md) runs silently. The recordings have no assigned in-game cues yet.
 
 ## Music
 

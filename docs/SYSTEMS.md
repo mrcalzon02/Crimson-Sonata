@@ -11,11 +11,19 @@ All times are ticks at 60 Hz. Inputs buffer for nine simulation ticks. Costs app
 | R · Returning Crescent | 8 / 16 plus flight | 28 stamina | 14 outward, 23 inbound. One hit per pass. |
 | Space · dodge | 3 / 29 | 24 stamina | Travel 175 over the first 18 ticks |
 | Q · blood | 12 / 38 | 1 charge | 60 direct damage at any range |
-| F · flask | 25 / 52 | 1 flask | Restore 45 health up to cap |
+| F · flask | 25 / 52 | 1 flask | Restore 45 health up to cap. A wound before tick 25 consumes the flask and cancels the heal. On tick 25 the heal resolves first. |
 
 The keeper grants Returning Crescent automatically before the first Atlas point can be spent. This core art is outside the 400 optional nodes. The weapon travels 17 units per tick for up to 25 ticks or until the arena boundary. It comes back at 23 units per tick toward the current hand position. After release recovery, move or dodge to change the return line. No melee or second throw until caught. The forge adds five damage to each standard melee hit. No charged input or other weapon is implemented.
 
 The Tollkeeper has 320 health. Above half it alternates Hook (39 ticks, 45 damage) with Crush (67, 70). At half it cycles Backlash, Hook, Backlash, Crush. Backlash takes 28 ticks and deals 39. Recovery windows are 45, 62 and 29 respectively for Hook, Crush and Backlash. Attack range is marked at the feet. The study uses a symmetric hit interval and no solid body collision. A production version needs directional volumes, a committed facing cue and terrain-aware projectile sweeps.
+
+## Training and replay
+
+Press T in the Hive after the keeper grants Returning Crescent. The brass target stays fixed even under Undertow. Each drill starts with fresh encounter resources and the active build. Damage accumulates without awarding cargo or experience. T resets the drill. Esc returns to the same place in the Hive.
+
+A duel retains the latest 256 events. Input time is the number of completed simulation ticks when the action was requested. Pose time is the tick when the action begins. A free action starts one tick later. A buffered action can take up to nine ticks. This measures simulation response only. Browser scheduling, rendering and display latency require separate measurement.
+
+P pauses play and shows up to 360 recorded frames at quarter speed. P or Esc ends review early. The replay uses recorded positions, blade state, resources, animation clock and events. Combat commands during playback are ignored. Press movement keys again after review. Retry, a fresh drill or returning to the Hive discards the recording. Nothing is written to the save.
 
 ## Atlas rules
 
