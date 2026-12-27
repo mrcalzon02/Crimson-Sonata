@@ -4,7 +4,19 @@
 
 An original high-fantasy cosmic-horror action RPG by Christopher Michael Vardeman. Beneath a blood-red moon, the last humans live in the Hive. Only the Luminous can touch the invaders without succumbing to them. As a Blood Hunter you live by consuming the blood of the things that destroyed your world.
 
-**First Hunt • 0.1.0** is a silent, side-view browser combat study. It covers a short Ward → Hive → Tram Grave → Hive loop. It uses placeholder articulated figures and painted backdrops to test timing and progression. **Owner-confirmed production target: fully 3D, third-person action RPG with large, freely explorable open-world zones and a traversable Hive.** The side-view study is a non-production mechanics fixture, not the intended game or its rendering architecture. Engine and platforms remain undecided. The next playable milestone must be a genuine 3D greybox.
+## First Hunt 0.2.0 · playable 3D greybox
+
+[Download source](https://github.com/mrcalzon02/Crimson-Sonata/archive/refs/heads/main.zip), extract it and import **prototype/project.godot** in Godot 4.8. Press F5. From a terminal run `godot --path prototype` from the repository root. No plugins required.
+
+Walk north between the beds. Press E beside the keeper beneath the cage lift. Pass under the broken trams, explore the western platform and eastern shrine for optional logs, then follow the gold heading to the Tollkeeper. Sidestep its red attack sector. After the kill, collect the pump cells with E and carry them back to the keeper. The six bed lamps change color on delivery.
+
+Move with WASD, sprint with Shift, orbit with the mouse or arrows, zoom with the wheel. Esc releases the mouse and left click recaptures it. Space dodges, J and K attack, R throws after the keeper unlocks it, Tab toggles lock and E interacts or retries. Progress lasts for the session. The Blood Atlas, blood and flask systems remain in the earlier study.
+
+[3D test record](docs/3D_CHECKS.md)
+
+## Historical study
+
+**First Hunt • 0.1.0** is a silent, side-view browser combat study. It covers a short Ward → Hive → Tram Grave → Hive loop. It uses placeholder articulated figures and painted backdrops to test timing and progression. **Owner-confirmed production target: fully 3D, third-person action RPG with large, freely explorable open-world zones and a traversable Hive.** The side-view study is a non-production mechanics fixture, not the intended game or its rendering architecture. Engine and platforms remain undecided. Godot is under evaluation in the 3D greybox.
 
 ## Run the archived 2D mechanics study locally
 
