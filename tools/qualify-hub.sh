@@ -9,7 +9,7 @@ printf 'Engine %s | %s | revision %s\n' "$version" "$(uname -sm)" "$(git rev-par
 work=$(mktemp -d)
 export XDG_DATA_HOME="$work/data" XDG_CONFIG_HOME="$work/config" XDG_CACHE_HOME="$work/cache"
 echo "Isolated logs: $work"
-for test in controller_check world_check combat_check atlas_check checkpoint_check check; do
+for test in area_check character_check menu_check decision_check controller_check world_check combat_check atlas_check checkpoint_check check; do
   log="$work/$test.log"
   timeout 120 "$engine" --headless --fixed-fps 60 --script "$test.gd" 2>&1 | tee "$log"
   grep -q '^PASS ' "$log"

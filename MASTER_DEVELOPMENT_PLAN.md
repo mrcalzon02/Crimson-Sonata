@@ -1,6 +1,6 @@
 # Crimson Sonata • master development plan
 
-**Planning revision 0.2.1 • 27 December 2026**  
+**Planning revision 0.2.2 • 28 December 2026**  
 [Design bible](docs/foundation/DESIGN_BIBLE.md) · [First Hunt](README.md) · [Zone atlas](docs/ZONES.md) · [Combat and builds](docs/SYSTEMS.md)
 
 Crimson Sonata is independent. This plan supersedes the original scheduling assumptions and incorporates the owner's confirmed scythe, adult female lead, punishing combat, 30 zones, 60 levels and roughly 400 connected skills. The first upgrade is a spinning throw that returns to the hand. Light and heavy attacks are standard. Additional weapons and charge mechanics are deferred. No release date has been set.
@@ -22,7 +22,7 @@ The first sound in the ward should be a call bell. No one answers. The first tri
 
 ## Current 3D implementation
 
-[First Hunt 0.2.1](docs/3D_CHECKS.md) is the active Godot candidate. The table below retains the initial study as a baseline. Use the 3D test record for current evidence. The cloud tests now cover traversal, camera collision, combat, the Atlas, save recovery, the clinic and a repeatable hunt. Desktop export, visual review and hardware qualification are still open.
+[First Hunt 0.2.2](docs/3D_CHECKS.md) is the active Godot candidate. The table below retains the initial study as a baseline. Use the 3D test record for current evidence. The cloud tests now cover traversal, camera collision, combat, the Atlas, save recovery, the clinic and a repeatable hunt. The four builders used the Hunter, Hive and 01–06 studies for the procedural cast, Ward and Tram Grave scenery, illustrated journal and title screen. The first cargo decision changes the ward, forge, scythe and objective chain. Checkpoints retain the choice. The next review should follow both deliveries with a controller and verify the Hunter silhouette, scythe arc, resident prompts and clinic lighting against the studies. Desktop export, visual review and hardware qualification are still open.
 
 Next, capture four live views on Windows and inspect camera recovery, warning sectors and the Atlas at both 720p and 1080p. Repeat the Linux suite on the Hub. Measure both routes with a first-time player before expanding the next district.
 

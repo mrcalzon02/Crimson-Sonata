@@ -11,6 +11,7 @@ var blood := 0
 var flasks := 2
 var harvested := false
 var forged := false
+var tuned := false
 var focus: CharacterBody3D
 var cast_target: CharacterBody3D
 const HOME := Vector3(0, 0, -40)
@@ -249,7 +250,7 @@ func _physics_process(delta: float) -> void:
 				for foe in [guard,boss]:
 					var direction: Vector3 = foe.global_position - hunter.global_position
 					if hunter.facing.dot(direction.normalized()) > 0.3 and _valid(foe,art[4]*build_stats.reach/146.0):
-						_strike(foe, build_stats[attack] + (5 if forged else 0))
+						_strike(foe, build_stats[attack] + (5 if forged and not tuned else 0))
 		if tick >= art[1]:
 			attack = ""
 	if blade:
@@ -395,7 +396,7 @@ func _fly(delta: float) -> void:
 				continue
 			var target: Vector3 = foe.global_position + Vector3.UP * (1.0 if foe == guard else 1.4)
 			if Geometry3D.get_closest_point_to_segment(target,a,b).distance_to(target) < (1.12 if foe == guard else 1.45):
-				_strike(foe,23 if returning else 14)
+				_strike(foe,(31 if forged and tuned else 23) if returning else 14)
 				hit_pass = true
 				break
 	blade.global_position = b

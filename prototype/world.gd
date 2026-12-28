@@ -33,6 +33,7 @@ func _ready() -> void:
     _station()
     _court()
     _skyline()
+    _overgrowth()
     _flush()
 
 # Separate box collisions from the rendered batches. Keep decorative trim
@@ -53,6 +54,9 @@ func _flush() -> void:
     for paint in batches:
         var material := StandardMaterial3D.new()
         material.albedo_color = Color(paint)
+        if paint == "655966":
+            material.roughness = 0.19
+            material.metallic = 0.46
         if paint in [AMBER,RED,TEAL]:
             material.emission_enabled = true
             material.emission = Color(paint)
@@ -301,3 +305,53 @@ func _sync_ramp() -> void:
 func open_shortcut() -> void:
     shortcut_open = true
     _sync_ramp()
+
+# Weathering uses its own deterministic sequence after all traversable geometry.
+# The hanging wires and vines stay above the path. No invisible ground blockers.
+func _overgrowth() -> void:
+    rng.seed = 617
+    for side in [-1,1]:
+        for z in [35,-15,-61]:
+            var p := Vector3(side*10,8 if z==35 else 14,z)
+            _line(p-Vector3.UP*5,p+Vector3.UP*3,.16,IRON)
+            _line(p+Vector3.UP*3,p+Vector3.UP*3+Vector3.LEFT*3*side,.16,TRIM)
+            _line(p+Vector3.UP,p+Vector3.UP*3+Vector3.LEFT*2*side,.1,IRON)
+            for j in 3:
+                _box(p+Vector3(-2.75*side,3.17+j*.13,0),Vector3(.34,.095,.34),BONE)
+        for pair in [[35,11.5,-15,17.5],[-15,17.5,-61,17.5]]:
+            var a := Vector3(side*7.25,pair[1],pair[0])
+            var b := Vector3(side*7.25,pair[3],pair[2])
+            var last := a
+            for j in range(1,21):
+                var u := j/20.0
+                var point := a.lerp(b,u)-Vector3.UP*4.6*sin(PI*u)
+                _line(last,point,.054,IRON)
+                _line(last+Vector3.UP*.64,point+Vector3.UP*.64,.032,GLASS)
+                if j%3==0:
+                    _line(point,point+Vector3.UP*.64,.033,TRIM)
+                last=point
+        # Bundles of aerial roots hang over the broken ends of the two cars.
+        for vine in 13:
+            var x := rng.randf_range(0.2,10)
+            var last := Vector3(x*side,10.9-x*.52,36.85)
+            for j in range(1,8):
+                var p := last+Vector3(.16*sin(vine+j),-.47,.07*cos(j))
+                _line(last,p,.16-j*.016,"454630")
+                var leaf := p+Vector3(.27*cos(j),-.2,.14)
+                _line(p,leaf,.125,"696333")
+                last=p
+        for z in range(-69,63,4):
+            var center := Vector3(rng.randf_range(3.6,6.8)*side,0,z)
+            for i in 8:
+                var base := center+Vector3(rng.randf_range(-1.2,1.2),0,rng.randf_range(-1.6,1.6))
+                var tip := base+Vector3(.2*sin(z+i),rng.randf_range(.5,1.4),.23)
+                _line(base,tip,.034,"696333")
+                var flower := "b695dc" if i%3==0 else "e8cc9c"
+                _line(tip,tip+Vector3(.16,.21,0),.096,flower)
+                _line(tip-Vector3.UP*.1,tip+Vector3(-.09,.05,.02),.082,flower)
+        for j in 50:
+            var p := Vector3(rng.randf_range(1.5,4)*side,.006,rng.randf_range(-62,61))
+            _box(p,Vector3(rng.randf_range(.42,2.2),.01,rng.randf_range(.2,1.8)),"655966",false,Basis(Vector3.UP,rng.randf_range(-.3,.3)))
+    for z in range(-78,63,2):
+        for x in [-1.36,-.94,.94,1.36]:
+            _box(Vector3(x,.097,z),Vector3(.115,.094,.15),IRON)

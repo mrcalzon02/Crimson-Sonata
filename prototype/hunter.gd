@@ -6,6 +6,7 @@ var dodging := false
 var weapon := Node3D.new()
 var rig := Node3D.new()
 var torso := Node3D.new()
+var locks: Array[Node3D] = []
 var braid := Node3D.new()
 var shoulder: Node3D
 var legs: Array[Node3D] = []
@@ -128,6 +129,57 @@ func _taper(parent: Node3D, pos: Vector3, height: float, bottom: float, top: flo
 	piece.scale.z = depth
 	return piece
 
+# Each row is a horizontal cross-section. Varying width and depth along
+# curved paths gives the blade, cloth folds and hair their distinct profiles.
+func _loft(parent: Node3D, rows: Array, tint: int) -> MeshInstance3D:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	const STEPS := 12
+	for row in rows:
+		for j in STEPS:
+			var theta := TAU*j/STEPS
+			tool.add_vertex(row[0] + row[1]*cos(theta) + row[2]*sin(theta))
+	for i in rows.size()-1:
+		for j in STEPS:
+			var a := i*STEPS+j
+			var b := i*STEPS+(j+1)%STEPS
+			for index in [a,a+STEPS,b,b,a+STEPS,b+STEPS]:
+				tool.add_index(index)
+	tool.generate_normals()
+	var item := _piece(parent,tool.commit(),Vector3.ZERO,tint)
+	item.material_override.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return item
+
+func _ponytail() -> void:
+	for i in 7:
+		var strand := _joint(braid,Vector3.ZERO)
+		locks.append(strand)
+		var rows := []
+		var phase := TAU*i/7
+		for j in 17:
+			var t := j/16.0
+			var arc := phase + 4.6*t
+			var x := sin(arc)*(0.035+t*0.062) + 0.061*sin(t*7.1)
+			var y := sin(t*PI*2)*0.055 - (0.67+0.11*cos(phase))*t
+			var z := sin(t*PI)*0.082+0.061*cos(arc)*t+0.09*t
+			var w := 0.003+0.042*(1.0-t*t)
+			rows.append([Vector3(x,y,z),Vector3.RIGHT*w,Vector3.BACK*w])
+		_loft(strand,rows,[HAIR,0xc7baca,0xe1dbe6][i%3])
+
+func _coat(tail: Node3D, side: float) -> void:
+	for layer in 3:
+		var rows := []
+		for i in 13:
+			var t := i/12.0
+			var x := side*((layer-0.65)*0.094+0.10*t+0.052*sin(6.0*t))
+			var z := 0.056*sin(4.0*t)+0.04*cos(layer*1.6)
+			var y := -t*(0.81-0.095*layer)
+			var w := 0.077+0.060*t-0.13*pow(t,8)
+			var fold := Vector3(w,side*w*t*-0.87,w*(layer-1)*0.48)
+			rows.append([Vector3(x,y,z),fold,Vector3.BACK*0.023])
+		_loft(tail,rows,[COAT,0xb42438,LINING][layer])
+		_loft(tail,[rows[9],rows[10]],BRASS).position.z = 0.005
+
 func _build_rig() -> void:
 	add_child(rig)
 	rig.position.y = 0.91
@@ -143,8 +195,12 @@ func _build_rig() -> void:
 	torso.add_child(braid)
 	braid.position = Vector3(0,0.78,0.13)
 	_oval(braid,Vector3.ZERO,Vector3(0.126,0.07,0.15),BRASS)
-	_taper(braid,Vector3(0,-0.374,0.047),0.77,0.018,0.082,HAIR)
-	_taper(braid,Vector3(0.043,-0.315,0.083),0.65,0.011,0.051,0xc5bbcd)
+	_ponytail()
+	_taper(torso,Vector3(0,0.464,0),0.073,0.262,0.139,COAT,0.72)
+	_taper(torso,Vector3(0,0.428,0),0.016,0.264,0.26,BRASS,0.72)
+	_taper(torso,Vector3(0,0.52,0),0.038,0.152,0.143,LINING)
+	_oval(torso,Vector3(0,0.324,0.144),Vector3(0.089,0.074,0.043),BRASS)
+	_oval(torso,Vector3(0,0.327,0.158),Vector3(0.058,0.05,0.04),COAT)
 	for side in [-1.0,1.0]:
 		var s: float = side
 		_oval(torso,Vector3(0.108*s,0.669,-0.079),Vector3(0.071,0.129,0.091),HAIR)
@@ -161,9 +217,10 @@ func _build_rig() -> void:
 		var tail := _joint(torso,Vector3(s*0.108,0.077,0.096))
 		tails.append(tail)
 		tail.rotation.z = -s*0.15
-		_taper(tail,Vector3(0,-0.376,0),0.756,0.149,0.089,COAT,0.27)
-		_taper(tail,Vector3(0,-0.710,0),0.019,0.149,0.147,BRASS,0.28)
-		_taper(tail,Vector3(s*0.12,-0.237,-0.075),0.5,0.078,0.045,LINING,0.88)
+		_coat(tail,s)
+		_taper(torso,Vector3(s*0.092,0.283,0.126),0.395,0.017,0.024,BRASS,0.6).rotation.z = -s*0.39
+		_taper(leg,Vector3(0,-0.245,0),0.034,0.088,0.09,BRASS)
+		_taper(knee,Vector3(0,-0.32,0),0.046,0.064,0.07,LINING)
 		var upper := _joint(torso,Vector3(s*0.241,0.424,0))
 		if s > 0:
 			shoulder = upper
@@ -173,6 +230,8 @@ func _build_rig() -> void:
 		_taper(upper,Vector3(0,-0.154,0),0.313,0.052,0.066,LEATHER)
 		_oval(upper,Vector3.ZERO,Vector3(0.222,0.098,0.26),STEEL)
 		_taper(upper,Vector3(0,-0.042,0),0.039,0.112,0.098,BRASS)
+		_taper(upper,Vector3(0,-0.083,0),0.072,0.091,0.109,IRON)
+		_taper(upper,Vector3(0,-0.121,0),0.013,0.092,0.093,BRASS)
 		var lower := _joint(upper,Vector3(0,-0.293,0))
 		lower.rotation.x = 0.92 if s > 0 else 0.3
 		_taper(lower,Vector3(0,-0.144,0),0.261,0.043,0.064,LINING)
@@ -191,13 +250,27 @@ func _build_weapon() -> void:
 	# Bent crescent with a tapered cutting edge and a weighted pommel.
 	_taper(weapon,Vector3(0,-1.02,0),0.114,0.024,0.035,COAT)
 	_taper(weapon,Vector3(0,-1.09,0),0.036,0.001,0.032,BRASS)
-	var last := Vector3(0.087,1.16,0)
-	for i in range(1,15):
-		var t := i / 14.0
-		var next := Vector3(0.087 - sin(1.55*t)*1.15,1.16 + 0.28*t - 0.88*t*t,0)
-		var segment := _taper(weapon,(last+next)/2.0,next.distance_to(last)+0.009,0.108*(1.0-t+1.0/14),0.108*(1.0-t),EDGE,0.22)
-		segment.rotation.z = atan2(last.x-next.x,next.y-last.y)
-		last = next
+	# The inward-facing lip sweeps from the socket to the hooked tip.
+	for layer in 3:
+		var rows := []
+		for j in 29:
+			var t := j/28.0
+			var angle := -0.4+t*2.03
+			var radial := Vector3(-sin(angle),cos(angle),0)
+			var width := 0.002+sin(PI*t)*(0.095+0.06*cos(t*PI))
+			var center: Vector3 = Vector3(0,0.505,0)+radial*(0.67+[0.0,0.66,-0.74][layer]*width)
+			rows.append([center,radial*width*[1.0,0.37,0.31][layer],Vector3.BACK*(0.035-0.029*t)])
+		_loft(weapon,rows,[STEEL,EDGE,BRASS][layer])
+	for side in [-1,1]:
+		var ring := TorusMesh.new()
+		ring.inner_radius = 0.055
+		ring.outer_radius = 0.08
+		ring.rings = 14
+		ring.ring_segments = 6
+		_piece(weapon,ring,Vector3(0.085*side,1.087,0),BRASS).rotation.x = PI/2
+	_taper(weapon,Vector3(0.129,0.944,0),0.169,0.008,0.008,BRASS)
+	_taper(weapon,Vector3(0.129,0.817,0),0.124,0.026,0.026,COAT)
+	_taper(weapon,Vector3(0.129,0.735,0),0.045,0.002,0.032,BRASS)
 
 func aim_at(point: Vector3) -> void:
 	lock_position = point
@@ -364,9 +437,13 @@ func _animate(dt: float) -> void:
 	weapon.rotation = Vector3(-1.48 + 0.32*strike,0,-0.55-strike*0.96)
 	braid.rotation.x = -0.32-pace*0.55-0.09*pace*sin(stride)
 	braid.rotation.z = 0.18+sin(stride*0.55)*pace*0.22-strike*0.56
+	for i in locks.size():
+		locks[i].rotation.z = sin(breath*0.7+stride*0.48+i*0.7)*(0.038+pace*0.10)
+		locks[i].rotation.x = -0.09*strike*sin(i+arc*PI)
 	for i in range(2):
 		var step := sin(stride+PI*i)*pace
 		var bend := maxf(0,cos(stride+PI*i))*pace*0.78 + crouch*1.29
 		legs[i].rotation.x = step*0.50+bend*0.53
 		knees[i].rotation.x = -bend
-		tails[i].rotation.x = -0.36-pace*0.54+step*0.14
+		tails[i].rotation.x = -0.36-pace*0.54+step*0.14+0.027*sin(breath+i)
+		tails[i].rotation.z = (1-2*i)*(0.15+0.14*pace)+0.2*strike*(0.5-arc)

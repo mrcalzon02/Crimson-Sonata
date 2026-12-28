@@ -1,6 +1,17 @@
-# First Hunt 0.2.1 · Godot 4.8
+# First Hunt 0.2.2 · Godot 4.8
 
-On 27 December 2026 the cloud Linux environment passed 75 automated checks using Godot 4.8 with a fixed 60 FPS simulation. The main scene also launched headlessly. No physical Hub or Windows result is recorded here.
+On 28 December 2026 the Linux cloud workspace passed **124 checks in ten suites** at a fixed 60 FPS simulation step. The six suites below contributed 75 checks. The following four contributed 49 more.
+
+| Suite | Checks | Evidence |
+|---|---:|---|
+| Character | 9 | Moving hair and coat, weapon and resident details based on the [Hunter study](../art/hunter.png) |
+| Area | 14 | [Hive galleries](../art/hive.png), forge and lamps, [Ward and Tram Grave](../art/01-06.png) scenery and traversal space |
+| Menu | 11 | Art loading, data, navigation, input and closing the journal |
+| Decision | 15 | Entry, journal pause, engineer interaction, forge and backup feed, return hit, reload, older checkpoint and invalid state |
+
+The decision test simulates the first boss kill and repositions the player. The integrated hunt tests the keeper route through combat. These runs used Godot's headless renderer. No new physical Hub, Windows or display result is claimed. A graphical check must still verify sky shading, menu spacing, camera comfort, NPC readability, character motion and the two power states. In particular, verify that switching journal tabs pauses combat and that neither UI text nor the scythe obscures the attack warning.
+
+## Baseline suites from 0.2.1
 
 | Suite | Checks | Evidence |
 |---|---:|---|
@@ -15,11 +26,11 @@ On 27 December 2026 the cloud Linux environment passed 75 automated checks using
 
 From a clean checkout with Godot 4.8 installed, run `bash tools/qualify-hub.sh` on Linux. Set GODOT to the executable path if needed. It uses an isolated temporary user directory and records test logs. The cloud run used this same script.
 
-For Windows, use a signed-in graphical desktop and the console executable. Run `./tools/qualify-windows.ps1 -Godot 'C:\Godot\Godot_console.exe'` with the actual executable path. The script requests four PNGs and reports their checksums. The scene capture checks reject an absent renderer, blank or repeated frames, an obstructed Hunter, and a nonempty output directory. Headless refusal returned exit 1 and wrote no files. The PowerShell launcher and real renderer still need Windows execution.
+For Windows, use a signed-in graphical desktop and the console executable. Run `./tools/qualify-windows.ps1 -Godot 'C:\Godot\Godot_console.exe'` with the actual executable path. The script requests ten PNGs covering four world views, the title, HUD and four journal tabs and reports their checksums. The scene capture checks reject an absent renderer, blank or repeated frames, an obstructed Hunter, and a nonempty output directory. Headless refusal returned exit 1 and wrote no files. The PowerShell launcher and real renderer still need Windows execution.
 
 ## Limits
 
-The Ward, Hive and Tram Grave are one greybox. The clock, medical tram and shortcut extend the western branch. The ramp deploys immediately. These checks use scripted movement and repositioning. The checkpoint suite simulates a boss kill to isolate the save path. The integrated hunt defeats it through combat. The game has a finite attack stamina pool and an independent dodge cooldown. Only four skill points are available. Keystones, authored animation, persistent dialogue, competing claimants, audio, hardware performance, desktop export and human playtesting remain open.
+The Ward, Hive and Tram Grave are one connected procedural prototype. The clock, medical tram and shortcut extend the western branch. The ramp deploys immediately. These checks use scripted movement and repositioning. The checkpoint suite simulates a boss kill to isolate the save path. The integrated hunt defeats it through combat. The game has a finite attack stamina pool and an independent dodge cooldown. Only four skill points are available. Keystones, authored animation, extended dialogue, later consequences for the cargo decision, audio, hardware performance, desktop export and human playtesting remain open.
 
 ## Earlier evidence
 

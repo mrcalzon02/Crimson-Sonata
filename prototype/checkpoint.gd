@@ -16,6 +16,10 @@ static func valid(data)->bool:
 	if (data.cargo or data.restored) and not data.unlocked: return false
 	if data.cargo and data.restored: return false
 	if data.forged and not data.restored: return false
+	for key in ["engineer", "backup", "briefed"]:
+		if not data.get(key,false) is bool: return false
+	if data.get("engineer",false) and not data.restored: return false
+	if data.get("backup",false) and (not data.get("engineer",false) or not data.found.all(func(item): return item)): return false
 	if not data.get("ids") is Array: return false
 	var points=4 if data.restored else (3 if data.cargo else (2 if data.unlocked else 1))
 	if not preload("atlas.gd").new().restore(data.ids,points): return false

@@ -8,6 +8,7 @@ const VIEWS := [
     ["03-medical-tram", Vector3(-28,5,2.8), -0.16, 3.6],
     ["04-tollkeeper", Vector3(-1.25,0,-34), -0.07, 4.15]
 ]
+const UI_VIEWS := ["05-title","06-hud","07-expedition","08-logs","09-equipment","10-controls"]
 var folder := ""
 var frames: Array[Image] = []
 
@@ -120,8 +121,37 @@ func run() -> void:
                 reject(view[0]+" repeated a previous frame.")
                 return
         frames.append(frame)
+    # Capture the actual overlays separately so the world checks stay independent.
+    game.hud.get_parent().visible = true
+    hunter.position = VIEWS[0][1]
+    hunter.arm.rotation.x = VIEWS[0][2]
+    hunter.arm.spring_length = VIEWS[0][3]
+    hunter.reset_physics_interpolation()
+    for i in 4:
+        await physics_frame
+    game.objective()
+    game.update_hud(0.0)
+    for i in UI_VIEWS.size():
+        if i == 0:
+            game.show_entry()
+        elif i == 1:
+            game.close_overlay()
+        else:
+            if i == 2:
+                game.open_field()
+            game.field.page = i-2
+            game.field.queue_redraw()
+        for j in 2:
+            await RenderingServer.frame_post_draw
+        var frame := root.get_texture().get_image()
+        if not nonblank(frame) or frames.back().get_data() == frame.get_data():
+            reject(UI_VIEWS[i]+" produced a blank or unchanged image.")
+            return
+        frames.append(frame)
+    game.close_overlay()
     for i in frames.size():
-        var path := folder.path_join(str(VIEWS[i][0])+".png")
+        var name := str(VIEWS[i][0]) if i<VIEWS.size() else str(UI_VIEWS[i-VIEWS.size()])
+        var path := folder.path_join(name+".png")
         if FileAccess.file_exists(path) or frames[i].save_png(path)!=OK:
             reject("Could not safely write "+path)
             return
